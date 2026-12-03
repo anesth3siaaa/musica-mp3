@@ -39,7 +39,8 @@ public:
     // Returns [{ path, title, artist, album }] in disc/track order, ready for Player.playTracks().
     Q_INVOKABLE QVariantList tracksForAlbum(const QString &albumKey) const;
     // Header info + tracks for the album page:
-    // { key, isSingle, title, artist, cover, totalMs, tracks: [{ path, title, artist, album, durationMs, trackNo }] }
+    // { key, isSingle, title, artist, cover, totalMs,
+    //   tracks: [{ path, title, artist, album, durationMs, trackNo, cover }] }
     Q_INVOKABLE QVariantMap albumDetails(const QString &albumKey) const;
 
 signals:

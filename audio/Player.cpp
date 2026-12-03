@@ -59,7 +59,81 @@ void Player::playTracks(const QVariantList &tracks, int startIndex)
     if (tracks.isEmpty())
         return;
     m_queue = tracks;
+    emit queueChanged();
     playIndex(qBound(0, startIndex, int(tracks.size()) - 1));
+}
+
+void Player::playNext(const QVariantList &tracks)
+{
+    if (tracks.isEmpty())
+        return;
+    if (!hasTrack()) {
+        startQueuePaused(tracks);
+        return;
+    }
+    for (qsizetype i = 0; i < tracks.size(); ++i)
+        m_queue.insert(m_index + 1 + i, tracks.at(i));
+    emit queueChanged();
+    emit queued(int(tracks.size()), true);
+}
+
+void Player::addToQueue(const QVariantList &tracks)
+{
+    if (tracks.isEmpty())
+        return;
+    if (!hasTrack()) {
+        startQueuePaused(tracks);
+        return;
+    }
+    m_queue.append(tracks);
+    emit queueChanged();
+    emit queued(int(tracks.size()), false);
+}
+
+void Player::startQueuePaused(const QVariantList &tracks)
+{
+    // Nothing loaded: queue the tracks and load the first one, but don't start
+    // playback by surprise. The play button starts it.
+    m_queue = tracks;
+    emit queueChanged();
+    playIndex(0, false);
+    emit queued(int(tracks.size()), false);
+}
+
+void Player::jumpTo(int index)
+{
+    if (index >= 0 && index < m_queue.size())
+        playIndex(index);
+}
+
+void Player::removeAt(int index)
+{
+    if (index < 0 || index >= m_queue.size())
+        return;
+    m_queue.removeAt(index);
+    if (index < m_index) {
+        --m_index;
+        emit queueChanged();
+        emit currentChanged();
+    } else if (index == m_index) {
+        // Removing the current song moves on to the one that took its place.
+        const bool wasPlaying = m_engine->isPlaying();
+        emit queueChanged();
+        if (index < m_queue.size())
+            playIndex(index, wasPlaying);
+        else
+            stopAll();
+    } else {
+        emit queueChanged();
+    }
+}
+
+void Player::clearUpcoming()
+{
+    if (!hasTrack() || m_index + 1 >= m_queue.size())
+        return;
+    m_queue.erase(m_queue.begin() + m_index + 1, m_queue.end());
+    emit queueChanged();
 }
 
 void Player::toggle()
@@ -79,7 +153,7 @@ void Player::toggle()
 void Player::next()
 {
     if (m_index + 1 < m_queue.size())
-        playIndex(m_index + 1);
+        playIndex(m_index + 1, m_engine->isPlaying());
 }
 
 void Player::previous()
@@ -91,7 +165,7 @@ void Player::previous()
         m_engine->seek(0);
         emit positionChanged();
     } else {
-        playIndex(m_index - 1);
+        playIndex(m_index - 1, m_engine->isPlaying());
     }
 }
 
@@ -103,15 +177,19 @@ void Player::seekFraction(qreal fraction)
     emit positionChanged();
 }
 
-void Player::playIndex(int index)
+void Player::playIndex(int index, bool autoplay)
 {
     // Skip over files that fail to open.
     while (index < m_queue.size()) {
         const QString path = m_queue.at(index).toMap().value(QStringLiteral("path")).toString();
         if (m_engine->load(path)) {
             m_index = index;
-            m_engine->play();
-            m_positionTimer.start();
+            if (autoplay) {
+                m_engine->play();
+                m_positionTimer.start();
+            } else {
+                m_positionTimer.stop();
+            }
             emit currentChanged();
             emit playingChanged();
             emit positionChanged();
@@ -127,6 +205,8 @@ void Player::stopAll()
     m_engine->stop();
     m_positionTimer.stop();
     m_index = -1;
+    m_queue.clear();
+    emit queueChanged();
     emit currentChanged();
     emit playingChanged();
     emit positionChanged();

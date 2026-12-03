@@ -336,13 +336,21 @@ QVariantMap Library::albumDetails(const QString &albumKey) const
     if (tracks.isEmpty())
         return {};
 
+    // Every track carries the album cover, so the queue can show thumbnails.
+    const QUrl coverUrl = cover.isEmpty() ? QUrl() : QUrl::fromLocalFile(cover);
+    for (QVariant &t : tracks) {
+        QVariantMap m = t.toMap();
+        m.insert(QStringLiteral("cover"), coverUrl);
+        t = m;
+    }
+
     const bool single = album.isEmpty();
     return {
         {QStringLiteral("key"), albumKey},
         {QStringLiteral("isSingle"), single},
         {QStringLiteral("title"), single ? tracks.first().toMap().value(QStringLiteral("title")) : album},
         {QStringLiteral("artist"), albumArtist},
-        {QStringLiteral("cover"), cover.isEmpty() ? QUrl() : QUrl::fromLocalFile(cover)},
+        {QStringLiteral("cover"), coverUrl},
         {QStringLiteral("totalMs"), totalMs},
         {QStringLiteral("tracks"), tracks},
     };
