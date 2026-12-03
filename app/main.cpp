@@ -1,6 +1,7 @@
 #include "audio/Player.h"
 #include "library/Library.h"
 #include "library/Playlists.h"
+#include "app/Hotkeys.h"
 
 #include <QDirIterator>
 #include <QFont>
@@ -42,6 +43,8 @@ int main(int argc, char *argv[])
     qmlRegisterSingletonInstance("Musica.Core", 1, 0, "Player", &player);
     Playlists playlists(&library);
     qmlRegisterSingletonInstance("Musica.Core", 1, 0, "Playlists", &playlists);
+    Hotkeys hotkeys;
+    qmlRegisterSingletonInstance("Musica.Core", 1, 0, "Hotkeys", &hotkeys);
 
     QQmlApplicationEngine engine;
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app,

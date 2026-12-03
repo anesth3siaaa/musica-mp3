@@ -247,13 +247,31 @@ Window {
         }
     }
 
-    Shortcut {
-        sequence: "Space"
-        onActivated: Player.toggle()
+    // Keyboard shortcuts (options › hotkeys). Paused while that tab is
+    // recording a new key.
+    component Hotkey: Shortcut {
+        required property string action
+        sequence: Hotkeys.bindings[action] || ""
+        enabled: !Hotkeys.recording && sequence !== ""
+        context: Qt.WindowShortcut
     }
-    Shortcut {
-        sequence: "Escape"
-        enabled: window.page !== "library"
+    Hotkey { action: "playPause"; onActivated: Player.toggle() }
+    Hotkey { action: "next"; onActivated: Player.next() }
+    Hotkey { action: "previous"; onActivated: Player.previous() }
+    Hotkey { action: "forward"; onActivated: Player.seekBy(5000) }
+    Hotkey { action: "back"; onActivated: Player.seekBy(-5000) }
+    Hotkey { action: "volumeUp"; onActivated: Player.volume = Math.min(Player.volumeMax, Player.volume + Player.volumeMax / 20) }
+    Hotkey { action: "volumeDown"; onActivated: Player.volume = Math.max(0, Player.volume - Player.volumeMax / 20) }
+    Hotkey { action: "mute"; onActivated: Player.toggleMute() }
+    Hotkey {
+        action: "queue"
+        enabled: !Hotkeys.recording && sequence !== "" && window.page !== "options"
+        onActivated: window.queueOpen = !window.queueOpen
+    }
+    Hotkey { action: "options"; onActivated: window.openOptions(0) }
+    Hotkey {
+        action: "goBack"
+        enabled: !Hotkeys.recording && sequence !== "" && window.page !== "library"
         onActivated: window.page = "library"
     }
 

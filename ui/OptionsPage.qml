@@ -1,8 +1,8 @@
 import QtQuick
 
 // Options screen (Figma: Desktop - 12…19). Back chevron, "options" heading,
-// tab row; "general", "files", "audio" and "credits" are functional, the rest
-// are placeholders.
+// tab row; general, files, audio, hotkeys and credits are functional; themes,
+// plugins and updates are placeholders.
 Item {
     id: root
 
@@ -115,6 +115,11 @@ Item {
             visible: root.currentTab === 2
         }
 
+        OptionsHotkeys {
+            anchors.fill: parent
+            visible: root.currentTab === 3
+        }
+
         OptionsCredits {
             anchors.fill: parent
             visible: root.currentTab === 7
@@ -122,7 +127,7 @@ Item {
 
         Text {
             anchors.centerIn: parent
-            visible: root.currentTab > 2 && root.currentTab < 7
+            visible: root.currentTab > 3 && root.currentTab < 7
             text: "coming soon"
             color: Theme.textSecondary
             font.family: Theme.fontFamily

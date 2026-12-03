@@ -16,6 +16,7 @@ pkg_check_modules(FFMPEG REQUIRED IMPORTED_TARGET
 
 qt_add_executable(musica
     app/main.cpp
+    app/Hotkeys.h          app/Hotkeys.cpp
     audio/Decoder.h        audio/Decoder.cpp
     audio/AudioEngine.h    audio/AudioEngine.cpp
     audio/Player.h         audio/Player.cpp
@@ -52,6 +53,7 @@ qt_add_qml_module(musica
         ui/MetadataPopup.qml
         ui/OptionsCredits.qml
         ui/OptionsAudio.qml
+        ui/OptionsHotkeys.qml
         ui/OptionRow.qml
         ui/OptionSlider.qml
         ui/OptionCheckBox.qml
