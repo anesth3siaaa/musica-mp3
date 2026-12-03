@@ -102,3 +102,17 @@ elseif(APPLE)
     target_sources(musica PRIVATE ${MUSICA_ICNS})
     set_target_properties(musica PROPERTIES MACOSX_BUNDLE_ICON_FILE musica.icns)
 endif()
+
+# Install: `cmake --install build --prefix ~/.local` puts the binary, the
+# launcher entry and the icon where Linux desktops look for them, so Wayland
+# shows the Musica icon instead of a generic one.
+include(GNUInstallDirs)
+install(TARGETS musica
+    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+    BUNDLE DESTINATION .)
+if(UNIX AND NOT APPLE)
+    install(FILES platform/linux/musica.desktop
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+    install(FILES ui/assets/images/musica.svg
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
+endif()

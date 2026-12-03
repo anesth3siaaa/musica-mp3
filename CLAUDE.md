@@ -33,6 +33,8 @@ _Placeholders, fill in as code lands._
 cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
 cmake --build build
 ./build/musica
+# optional, Linux: launcher entry + icon (needed for the icon on Wayland)
+cmake --install build --prefix ~/.local
 ```
 Step-by-step plans live in `docs/steps/` (start with `01-first-window.md`).
 
@@ -40,6 +42,8 @@ Step-by-step plans live in `docs/steps/` (start with `01-first-window.md`).
 - Follow the Figma design for all UI.
 - UI font: Neutral Sans, bundled in `ui/assets/fonts/` (SIL OFL 1.1) and loaded at startup.
 - Record every bundled third-party asset (fonts, icons) in `CREDITS.md`.
+- App icon: `ui/assets/images/musica.svg` is the source; `platform/windows/musica.ico` and
+  `platform/macos/musica.icns` are generated from it (regenerate both when it changes).
 - Keep platform-specific code isolated under `platform/`.
 - Code style and tests: TBD.
 
