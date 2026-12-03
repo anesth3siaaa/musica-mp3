@@ -10,8 +10,9 @@ UI source of truth: Figma — https://www.figma.com/design/46oWPbCtSe1vJM8KCuhLw
 - Language: C++
 - UI: Qt Quick (QML)
 - Audio decoding: FFmpeg (all formats)
-- Library storage: database (TBD, see open questions)
-- Build system: TBD (CMake suggested)
+- Audio output: Qt Multimedia `QAudioSink` (fed with FFmpeg-decoded PCM)
+- Library storage: SQLite via Qt Sql
+- Build system: CMake + Ninja, C++20, Qt >= 6.5; FFmpeg found via pkg-config
 
 ## Features
 - Playback: gapless, crossfade, equalizer, ReplayGain, shuffle, repeat.
@@ -28,7 +29,12 @@ _Placeholders, fill in as code lands._
 - `platform/` — media keys, tray, per-OS integration
 
 ## Build and run
-_TBD once the build system is chosen._
+```sh
+cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
+cmake --build build
+./build/musica
+```
+Step-by-step plans live in `docs/steps/` (start with `01-first-window.md`).
 
 ## Conventions
 - Follow the Figma design for all UI.
@@ -40,5 +46,5 @@ _TBD once the build system is chosen._
 - [ ] Tags and album art handling
 - [ ] Playlist format
 - [ ] Theme / dark mode
-- [ ] Database choice
-- [ ] Build system (CMake suggested)
+- [x] Database choice: SQLite (Qt Sql)
+- [x] Build system: CMake

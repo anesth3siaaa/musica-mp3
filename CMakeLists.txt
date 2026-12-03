@@ -1,0 +1,68 @@
+cmake_minimum_required(VERSION 3.21)
+
+project(Musica VERSION 0.1.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+find_package(Qt6 6.5 REQUIRED COMPONENTS Quick Multimedia Sql Concurrent Svg)
+qt_standard_project_setup(REQUIRES 6.5)
+qt_policy(SET QTP0004 NEW)
+
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(FFMPEG REQUIRED IMPORTED_TARGET
+    libavformat libavcodec libavutil libswresample)
+
+qt_add_executable(musica
+    app/main.cpp
+    audio/Decoder.h        audio/Decoder.cpp
+    audio/AudioEngine.h    audio/AudioEngine.cpp
+    audio/Player.h         audio/Player.cpp
+    library/Database.h     library/Database.cpp
+    library/TagReader.h    library/TagReader.cpp
+    library/AlbumModel.h   library/AlbumModel.cpp
+    library/Library.h      library/Library.cpp
+)
+
+set_source_files_properties(ui/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+
+qt_add_qml_module(musica
+    URI Musica
+    VERSION 1.0
+    QML_FILES
+        ui/Main.qml
+        ui/Theme.qml
+        ui/TitleBar.qml
+        ui/TabSwitch.qml
+        ui/IconButton.qml
+        ui/AlbumGrid.qml
+        ui/PlayerBar.qml
+    RESOURCES
+        ui/assets/icons/close.svg
+        ui/assets/icons/keyboard_arrow_up.svg
+        ui/assets/icons/keyboard_arrow_down.svg
+        ui/assets/icons/pause.svg
+        ui/assets/icons/play_arrow_filled.svg
+        ui/assets/icons/skip_next_filled.svg
+        ui/assets/icons/skip_previous_filled.svg
+        ui/assets/icons/menu.svg
+        ui/assets/icons/settings.svg
+        ui/assets/icons/view_grid.svg
+)
+
+target_include_directories(musica PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+
+target_link_libraries(musica PRIVATE
+    Qt6::Quick
+    Qt6::Multimedia
+    Qt6::Sql
+    Qt6::Concurrent
+    Qt6::Svg
+    PkgConfig::FFMPEG
+)
+
+set_target_properties(musica PROPERTIES
+    WIN32_EXECUTABLE TRUE
+    MACOSX_BUNDLE TRUE
+)
