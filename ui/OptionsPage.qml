@@ -1,7 +1,8 @@
 import QtQuick
 
 // Options screen (Figma: Desktop - 12…19). Back chevron, "options" heading,
-// tab row; "general" and "files" are functional, the rest are placeholders.
+// tab row; "general", "files", "audio" and "credits" are functional, the rest
+// are placeholders.
 Item {
     id: root
 
@@ -88,23 +89,6 @@ Item {
             anchors.fill: parent
             visible: root.currentTab === 0
 
-            component OptionRow: Item {
-                id: optionRow
-                property alias label: labelText.text
-                default property alias control: slot.data
-                width: parent ? parent.width : 0
-                height: 41
-                Text {
-                    id: labelText
-                    x: 36
-                    anchors.verticalCenter: parent.verticalCenter
-                    color: Theme.textPrimary
-                    font.family: Theme.fontFamily
-                    font.pixelSize: Theme.fontSection
-                }
-                Item { id: slot; x: 551; width: 337; height: parent.height }
-            }
-
             OptionRow {
                 y: 125 - height / 2
                 label: "language"
@@ -126,6 +110,11 @@ Item {
             visible: root.currentTab === 1
         }
 
+        OptionsAudio {
+            anchors.fill: parent
+            visible: root.currentTab === 2
+        }
+
         OptionsCredits {
             anchors.fill: parent
             visible: root.currentTab === 7
@@ -133,7 +122,7 @@ Item {
 
         Text {
             anchors.centerIn: parent
-            visible: root.currentTab > 1 && root.currentTab < 7
+            visible: root.currentTab > 2 && root.currentTab < 7
             text: "coming soon"
             color: Theme.textSecondary
             font.family: Theme.fontFamily

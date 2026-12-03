@@ -51,6 +51,10 @@ qt_add_qml_module(musica
         ui/QueuePanel.qml
         ui/MetadataPopup.qml
         ui/OptionsCredits.qml
+        ui/OptionsAudio.qml
+        ui/OptionRow.qml
+        ui/OptionSlider.qml
+        ui/OptionCheckBox.qml
     RESOURCES
         ui/assets/icons/close.svg
         ui/assets/icons/keyboard_arrow_up.svg
@@ -69,6 +73,11 @@ qt_add_qml_module(musica
         ui/assets/icons/playlist_play.svg
         ui/assets/icons/playlist_add.svg
         ui/assets/icons/info.svg
+        ui/assets/icons/check_small.svg
+        ui/assets/icons/volume_up.svg
+        ui/assets/icons/volume_down.svg
+        ui/assets/icons/volume_mute.svg
+        ui/assets/icons/volume_off.svg
         ui/assets/fonts/NeutralSans_Regular.ttf
         ui/assets/fonts/NeutralSans_Meidum.ttf
         ui/assets/fonts/NeutralSans_Bold.ttf

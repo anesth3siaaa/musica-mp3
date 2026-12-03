@@ -99,12 +99,86 @@ Rectangle {
         }
     }
 
-    // Right side: menu, settings.
+    // Right side: volume, menu, settings.
     Row {
+        id: rightControls
         anchors.right: parent.right
         anchors.rightMargin: 64
         anchors.verticalCenter: parent.verticalCenter
         spacing: 48
+
+        // Volume: speaker icon (click to mute) + slider up to the "volume slider
+        // maximum" option. On narrow windows only the icon shows; the mouse
+        // wheel over it changes the volume too.
+        Row {
+            id: volume
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 12
+
+            property real unmuted: Player.volume > 0 ? Player.volume : Player.volumeMax / 2
+            // Room between the now-playing column and the menu/settings buttons.
+            readonly property real room: (root.width - 481) / 2 - 64 - 32 * 2 - 48 * 2 - 32 - 12 - 24
+            readonly property real sliderWidth: Math.min(120, room)
+
+            IconButton {
+                id: speaker
+                anchors.verticalCenter: parent.verticalCenter
+                source: Player.volume <= 0 ? "assets/icons/volume_off.svg"
+                        : Player.volume < Player.volumeMax / 3 ? "assets/icons/volume_mute.svg"
+                        : Player.volume < Player.volumeMax * 2 / 3 ? "assets/icons/volume_down.svg"
+                        : "assets/icons/volume_up.svg"
+                toolTip: Player.volume <= 0 ? "unmute"
+                         : "volume " + Math.round(Player.volume / Player.volumeMax * 100) + "%"
+                onClicked: {
+                    if (Player.volume > 0) {
+                        volume.unmuted = Player.volume
+                        Player.volume = 0
+                    } else {
+                        Player.volume = volume.unmuted
+                    }
+                }
+            }
+
+            Item {
+                id: volumeTrack
+                visible: volume.sliderWidth >= 60
+                width: visible ? volume.sliderWidth : 0
+                height: 10
+                anchors.verticalCenter: parent.verticalCenter
+
+                Rectangle {
+                    anchors.fill: parent
+                    radius: 5
+                    color: Theme.track
+                }
+                Rectangle {
+                    width: Math.max(height, parent.width * Player.volume / Player.volumeMax)
+                    height: parent.height
+                    radius: 5
+                    color: Theme.accent
+                    visible: Player.volume > 0
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    anchors.margins: -8 // easier to hit
+                    cursorShape: Qt.PointingHandCursor
+                    function set(mouseX) {
+                        const f = Math.max(0, Math.min(1, (mouseX - 8) / volumeTrack.width))
+                        Player.volume = f * Player.volumeMax
+                    }
+                    onPressed: (mouse) => set(mouse.x)
+                    onPositionChanged: (mouse) => { if (pressed) set(mouse.x) }
+                }
+            }
+
+            WheelHandler {
+                target: null
+                onWheel: (event) => {
+                    const step = Player.volumeMax / 20 * (event.angleDelta.y > 0 ? 1 : -1)
+                    Player.volume = Math.max(0, Math.min(Player.volumeMax, Player.volume + step))
+                }
+            }
+        }
 
         IconButton {
             source: root.queueOpen ? "assets/icons/menu_open.svg" : "assets/icons/menu.svg"
