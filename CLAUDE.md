@@ -38,6 +38,8 @@ Step-by-step plans live in `docs/steps/` (start with `01-first-window.md`).
 
 ## Conventions
 - Follow the Figma design for all UI.
+- UI font: Neutral Sans, bundled in `ui/assets/fonts/` (SIL OFL 1.1) and loaded at startup.
+- Record every bundled third-party asset (fonts, icons) in `CREDITS.md`.
 - Keep platform-specific code isolated under `platform/`.
 - Code style and tests: TBD.
 
