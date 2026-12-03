@@ -1,0 +1,44 @@
+# CLAUDE.md
+
+## Overview
+Musica: native desktop music player for Windows, macOS and Linux.
+Fully native. No web UI, no Electron, no Tauri.
+
+UI source of truth: Figma — https://www.figma.com/design/46oWPbCtSe1vJM8KCuhLwm/Musica-template?node-id=0-1
+
+## Tech stack
+- Language: C++
+- UI: Qt Quick (QML)
+- Audio decoding: FFmpeg (all formats)
+- Library storage: database (TBD, see open questions)
+- Build system: TBD (CMake suggested)
+
+## Features
+- Playback: gapless, crossfade, equalizer, ReplayGain, shuffle, repeat.
+- Library: watched folders + indexed library (database).
+- Integrations: media keys, system tray, mini player.
+- Packaging: dev builds only for now.
+
+## Architecture
+_Placeholders, fill in as code lands._
+- `app/` — entry point, Qt app setup
+- `ui/` — QML views and components (match Figma)
+- `audio/` — FFmpeg decode, output, gapless/crossfade, EQ, ReplayGain
+- `library/` — folder watcher, scanner, tag reader, database
+- `platform/` — media keys, tray, per-OS integration
+
+## Build and run
+_TBD once the build system is chosen._
+
+## Conventions
+- Follow the Figma design for all UI.
+- Keep platform-specific code isolated under `platform/`.
+- Code style and tests: TBD.
+
+## Open questions
+- [ ] Tests and code style
+- [ ] Tags and album art handling
+- [ ] Playlist format
+- [ ] Theme / dark mode
+- [ ] Database choice
+- [ ] Build system (CMake suggested)
