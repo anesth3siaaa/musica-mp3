@@ -44,6 +44,7 @@ Window {
         category: "ui"
         property int startupTab: 0     // 0 = albums, 1 = playlists
         property int libraryView: 0    // 0 = grid, 1 = list
+        property int playlistView: 0   // 0 = grid, 1 = list
     }
 
     Component.onCompleted: titleBar.currentTab = appSettings.startupTab
@@ -85,7 +86,8 @@ Window {
             readonly property bool hasAlbums: Library.albums.count > 0
             readonly property bool hasPlaylists: Playlists.list.length > 0
             readonly property bool empty: albumsTab ? !hasAlbums : !hasPlaylists
-            readonly property bool listView: appSettings.libraryView === 1
+            readonly property bool listView: albumsTab ? appSettings.libraryView === 1
+                                                       : appSettings.playlistView === 1
 
             Text {
                 id: heading
@@ -100,22 +102,28 @@ Window {
 
             // Grid/list toggle; the icon shows the current view.
             IconButton {
+                id: viewToggle
                 size: 39
                 y: 30
                 anchors.right: parent.right
                 anchors.rightMargin: 48
-                visible: libraryPage.albumsTab
                 source: libraryPage.listView ? "assets/icons/list.svg" : "assets/icons/view_grid.svg"
                 mirror: libraryPage.listView // Figma flips the list icon horizontally
-                onClicked: appSettings.libraryView = libraryPage.listView ? 0 : 1
+                toolTip: libraryPage.listView ? "show as grid" : "show as list"
+                onClicked: {
+                    if (libraryPage.albumsTab)
+                        appSettings.libraryView = libraryPage.listView ? 0 : 1
+                    else
+                        appSettings.playlistView = libraryPage.listView ? 0 : 1
+                }
             }
 
-            // New playlist, in the toggle's place on the playlists tab.
+            // New playlist, next to the view toggle on the playlists tab.
             IconButton {
                 size: 39
                 y: 30
-                anchors.right: parent.right
-                anchors.rightMargin: 48
+                anchors.right: viewToggle.left
+                anchors.rightMargin: 24
                 visible: !libraryPage.albumsTab
                 source: "assets/icons/add.svg"
                 toolTip: "new playlist"
@@ -146,7 +154,7 @@ Window {
             }
 
             PlaylistGrid {
-                visible: !libraryPage.albumsTab && libraryPage.hasPlaylists
+                visible: !libraryPage.albumsTab && libraryPage.hasPlaylists && !libraryPage.listView
                 anchors.top: heading.bottom
                 anchors.topMargin: 41
                 anchors.bottom: parent.bottom
@@ -154,6 +162,17 @@ Window {
                 anchors.right: parent.right
                 anchors.leftMargin: 120
                 anchors.rightMargin: 120
+                onPlaylistActivated: (path) => window.openPlaylist(path)
+                onNewPlaylist: window.newPlaylist()
+            }
+
+            PlaylistList {
+                visible: !libraryPage.albumsTab && libraryPage.hasPlaylists && libraryPage.listView
+                anchors.top: heading.bottom
+                anchors.topMargin: 62
+                anchors.bottom: parent.bottom
+                anchors.left: parent.left
+                anchors.right: parent.right
                 onPlaylistActivated: (path) => window.openPlaylist(path)
                 onNewPlaylist: window.newPlaylist()
             }
@@ -285,6 +304,12 @@ Window {
             Behavior on opacity { NumberAnimation { duration: 180 } }
             Timer { id: toastTimer; interval: 1800; onTriggered: toast.opacity = 0 }
             function show(text) { message = text; opacity = 1; toastTimer.restart() }
+            Connections {
+                target: Playlists
+                function onAdded(name, count) {
+                    toast.show("added " + (count === 1 ? "1 song" : count + " songs") + " to “" + name + "”")
+                }
+            }
             Connections {
                 target: Player
                 function onQueued(count, next) {

@@ -145,10 +145,17 @@ Item {
                 toolTip: root.album.isSingle ? "add to queue" : "add album to queue"
                 onClicked: Player.addToQueue(root.tracks)
             }
+            IconButton {
+                anchors.verticalCenter: parent.verticalCenter
+                source: "assets/icons/library_add.svg"
+                toolTip: root.album.isSingle ? "add to playlist" : "add album to playlist"
+                onClicked: playlistMenu.openFor(root.tracks)
+            }
         }
     }
 
     TrackMenu { id: menu }
+    PlaylistMenu { id: playlistMenu }
 
     // ---- Track list panel ----
     // A single click only selects a song, so a stray trackpad tap can't replace
@@ -251,8 +258,6 @@ Item {
 
                 TrackButtons {
                     id: buttons
-                    readonly property bool anyHovered: children[0].hovered || children[1].hovered
-                                                       || children[2].hovered
                     anchors.right: duration.left
                     anchors.rightMargin: 32
                     anchors.verticalCenter: parent.verticalCenter
@@ -262,6 +267,7 @@ Item {
                     onPlay: Player.playTracks(root.tracks, row.index)
                     onPlayNext: Player.playNext([row.modelData])
                     onAddToQueue: Player.addToQueue([row.modelData])
+                    onAddToPlaylist: playlistMenu.openFor([row.modelData])
                 }
 
                 Text {

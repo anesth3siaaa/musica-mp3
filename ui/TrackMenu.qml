@@ -2,8 +2,9 @@ import QtQuick
 import QtQuick.Controls.Basic
 import Musica.Core
 
-// Right-click menu for songs and albums. TrackButtons offers the first three
-// actions as visible buttons, so they're reachable without right-click.
+// Right-click menu for songs, albums and playlists. TrackButtons offers the
+// play / queue / playlist actions as visible buttons too, so they're reachable
+// without right-click.
 // "show metadata" is right-click only, and only for a single song.
 Menu {
     id: root
@@ -36,59 +37,33 @@ Menu {
         border.color: "#505050"
     }
 
-    component Entry: MenuItem {
-        id: item
-        property url iconSource
-        // Hidden entries take no space.
-        height: visible ? implicitHeight : 0
-        implicitHeight: 44
-        leftPadding: 16
-        contentItem: Row {
-            spacing: 12
-            Image {
-                anchors.verticalCenter: parent.verticalCenter
-                width: 24; height: 24
-                source: item.iconSource
-                sourceSize: Qt.size(24, 24)
-            }
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
-                text: item.text
-                color: Theme.textPrimary
-                font.family: Theme.fontFamily
-                font.pixelSize: Theme.fontBody
-            }
-        }
-        background: Rectangle {
-            anchors.fill: parent
-            anchors.leftMargin: 6
-            anchors.rightMargin: 6
-            radius: 12
-            color: item.highlighted ? Theme.accent : "transparent"
-        }
-    }
+    // The "add to playlist" submenu's entry.
+    delegate: MenuEntry { iconSource: subMenu ? "assets/icons/library_add.svg" : "" }
 
-    Entry {
+    MenuEntry {
         text: root.playLabel
         iconSource: "assets/icons/play_arrow_filled.svg"
         onTriggered: Player.playTracks(root.playTracks, root.playIndex)
     }
-    Entry {
+    MenuEntry {
         text: "play next"
         iconSource: "assets/icons/playlist_play.svg"
         onTriggered: Player.playNext(root.queueTracks)
     }
-    Entry {
+    MenuEntry {
         text: "add to queue"
         iconSource: "assets/icons/playlist_add.svg"
         onTriggered: Player.addToQueue(root.queueTracks)
+    }
+    PlaylistMenu {
+        tracks: root.queueTracks
     }
     MenuSeparator {
         visible: root.singleSong
         height: visible ? implicitHeight : 0
         contentItem: Rectangle { implicitHeight: 1; color: "#5a5a5a" }
     }
-    Entry {
+    MenuEntry {
         visible: root.singleSong
         text: "show metadata"
         iconSource: "assets/icons/info.svg"

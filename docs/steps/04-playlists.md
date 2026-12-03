@@ -12,7 +12,15 @@ Status:
   "+ new playlist" tile at the end of the grid open a name popup (Figma
   notification style) that refuses taken names as you type, then open the new
   playlist. The empty state uses the Figma text (Desktop - 25).
-- **Stages 2 and 3:** to do (items 1–5 below, minus what's done).
+- **Adding songs:** done. "add to playlist ›" submenu in every right-click
+  menu (your playlists + "new playlist…"), a 4th row button and a header
+  button on album and playlist pages (`library_add`). Songs already in the
+  playlist ask first ("add anyway", or "add all" / "skip duplicates"); a pill
+  confirms "added N songs to …".
+- **List view:** the playlists tab has the grid/list toggle too (saved
+  separately as `ui/playlistView`), the + sits next to it.
+- **Still to do:** save queue as playlist; editing (rename, picture, delete,
+  reorder, remove from playlist).
 
 ## Decisions
 - **One `.m3u8` file per playlist** in the playlists folder

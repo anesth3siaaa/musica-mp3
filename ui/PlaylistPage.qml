@@ -161,10 +161,17 @@ Item {
                 toolTip: "add playlist to queue"
                 onClicked: Player.addToQueue(root.playable)
             }
+            IconButton {
+                anchors.verticalCenter: parent.verticalCenter
+                source: "assets/icons/library_add.svg"
+                toolTip: "add to another playlist"
+                onClicked: playlistMenu.openFor(root.playable)
+            }
         }
     }
 
     TrackMenu { id: menu }
+    PlaylistMenu { id: playlistMenu }
 
     // ---- Song list ----
     Rectangle {
@@ -206,7 +213,7 @@ Item {
                 readonly property bool missing: modelData.missing
                 readonly property bool current: !missing && Player.currentPath === modelData.path
                 readonly property bool selected: ListView.isCurrentItem
-                readonly property bool hovered: rowMouse.containsMouse || buttons.anyHovered
+                readonly property bool hovered: rowMouse.containsMouse || (!missing && buttons.anyHovered)
 
                 width: ListView.view.width
                 height: 64
@@ -285,8 +292,6 @@ Item {
 
                 TrackButtons {
                     id: buttons
-                    readonly property bool anyHovered: !row.missing && (children[0].hovered || children[1].hovered
-                                                                        || children[2].hovered)
                     visible: !row.missing
                     anchors.right: duration.left
                     anchors.rightMargin: 32
@@ -296,6 +301,7 @@ Item {
                     onPlay: Player.playTracks(root.playable, root.playableIndex(row.index))
                     onPlayNext: Player.playNext([row.modelData])
                     onAddToQueue: Player.addToQueue([row.modelData])
+                    onAddToPlaylist: playlistMenu.openFor([row.modelData])
                 }
 
                 Text {

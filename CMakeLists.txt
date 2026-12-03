@@ -58,6 +58,10 @@ qt_add_qml_module(musica
         ui/PlaylistGrid.qml
         ui/PlaylistPage.qml
         ui/NamePopup.qml
+        ui/ConfirmPopup.qml
+        ui/MenuEntry.qml
+        ui/PlaylistMenu.qml
+        ui/PlaylistList.qml
         ui/OptionRow.qml
         ui/OptionSlider.qml
         ui/OptionCheckBox.qml
@@ -81,6 +85,7 @@ qt_add_qml_module(musica
         ui/assets/icons/info.svg
         ui/assets/icons/check_small.svg
         ui/assets/icons/add.svg
+        ui/assets/icons/library_add.svg
         ui/assets/icons/volume_up.svg
         ui/assets/icons/volume_down.svg
         ui/assets/icons/volume_mute.svg
