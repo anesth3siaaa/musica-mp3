@@ -23,10 +23,12 @@ class Player : public QObject
     Q_PROPERTY(int currentIndex READ currentIndex NOTIFY currentChanged)
 
     // Audio settings (options › audio), saved between runs.
-    // volume: slider position 0..volumeMax (perceptual; mapped to a linear gain).
+    // Player-bar volume slider, 0..1, as a fraction of globalVolume.
     Q_PROPERTY(qreal volume READ volume WRITE setVolume NOTIFY volumeChanged)
-    // How far the volume slider goes, 0.1..1 (1 = the file's full level).
-    Q_PROPERTY(qreal volumeMax READ volumeMax WRITE setVolumeMax NOTIFY volumeChanged)
+    // "global app volume" (options › audio), 0.1..1 (1 = the file's full level).
+    // The sound level is globalVolume × volume, on a perceptual scale, so
+    // changing it scales everything and leaves the player-bar slider in place.
+    Q_PROPERTY(qreal globalVolume READ globalVolume WRITE setGlobalVolume NOTIFY volumeChanged)
     Q_PROPERTY(bool crossfade READ crossfade WRITE setCrossfade NOTIFY crossfadeChanged)
     Q_PROPERTY(qreal crossfadeSeconds READ crossfadeSeconds WRITE setCrossfadeSeconds NOTIFY crossfadeChanged)
     // [{ id, name }]; the first entry (id "") follows the system default.
@@ -49,8 +51,8 @@ public:
 
     qreal volume() const { return m_volume; }
     void setVolume(qreal v);
-    qreal volumeMax() const { return m_volumeMax; }
-    void setVolumeMax(qreal v);
+    qreal globalVolume() const { return m_globalVolume; }
+    void setGlobalVolume(qreal v);
     bool crossfade() const { return m_crossfade; }
     void setCrossfade(bool on);
     qreal crossfadeSeconds() const { return m_crossfadeSeconds; }
@@ -99,7 +101,7 @@ private:
     int m_index = -1;
 
     qreal m_volume = 1.0;
-    qreal m_volumeMax = 1.0;
+    qreal m_globalVolume = 1.0;
     qreal m_unmutedVolume = 0;
     bool m_crossfade = false;
     qreal m_crossfadeSeconds = 2.0;

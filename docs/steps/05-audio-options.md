@@ -6,8 +6,10 @@ Options › audio (Figma: Desktop - 13), adjusted:
   falls back to the default and is used again when it comes back. Switching
   keeps the song and position.
 - **input device** is left out: Musica never records.
-- **volume slider maximum**: 10–100%. Caps the new volume slider in the player
-  bar (100% = the file's full level, never louder). The bar shows a speaker
+- **global app volume** (Figma: "volume slider maximum"): 10–100%. Musica's
+  overall level (100% = the file's full level, never louder). The new player-bar
+  volume slider is a share of it: sound = global × bar, so changing the global
+  volume scales everything and the bar slider stays where it is. The bar shows a speaker
   icon (click to mute) and, when the window is wide enough, the slider; the
   mouse wheel over it works too. The slider is perceptual (logarithmic).
 - **crossfade? / how much?**: 0–5 s in 0.5 s steps. The last seconds of a song

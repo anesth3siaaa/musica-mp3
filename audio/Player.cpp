@@ -18,8 +18,15 @@ Player::Player(QObject *parent) : QObject(parent), m_engine(new AudioEngine(this
     connect(&m_positionTimer, &QTimer::timeout, this, &Player::positionChanged);
 
     QSettings settings;
-    m_volumeMax = qBound(0.1, settings.value(key("volumeMax"), 1.0).toReal(), 1.0);
-    m_volume = qBound(0.0, settings.value(key("volume"), 1.0).toReal(), m_volumeMax);
+    if (settings.contains(key("volumeMax"))) {
+        // Earlier versions saved a slider maximum and an absolute volume under it.
+        const qreal max = qBound(0.1, settings.value(key("volumeMax")).toReal(), 1.0);
+        settings.setValue(key("globalVolume"), max);
+        settings.setValue(key("volume"), settings.value(key("volume"), max).toReal() / max);
+        settings.remove(key("volumeMax"));
+    }
+    m_globalVolume = qBound(0.1, settings.value(key("globalVolume"), 1.0).toReal(), 1.0);
+    m_volume = qBound(0.0, settings.value(key("volume"), 1.0).toReal(), 1.0);
     m_crossfade = settings.value(key("crossfade"), false).toBool();
     m_crossfadeSeconds = qBound(0.0, settings.value(key("crossfadeSeconds"), 2.0).toReal(), 5.0);
     m_outputDevice = settings.value(key("outputDevice")).toString();
@@ -86,7 +93,7 @@ qint64 Player::duration() const
 
 void Player::setVolume(qreal v)
 {
-    v = qBound(0.0, v, m_volumeMax);
+    v = qBound(0.0, v, 1.0);
     if (qFuzzyCompare(v + 1, m_volume + 1))
         return;
     m_volume = v;
@@ -95,25 +102,21 @@ void Player::setVolume(qreal v)
     emit volumeChanged();
 }
 
-void Player::setVolumeMax(qreal v)
+void Player::setGlobalVolume(qreal v)
 {
     v = qBound(0.1, v, 1.0);
-    if (qFuzzyCompare(v, m_volumeMax))
+    if (qFuzzyCompare(v, m_globalVolume))
         return;
-    m_volumeMax = v;
-    QSettings().setValue(key("volumeMax"), v);
-    if (m_volume > v) {
-        m_volume = v;
-        QSettings().setValue(key("volume"), v);
-        applyVolume();
-    }
+    m_globalVolume = v;
+    QSettings().setValue(key("globalVolume"), v);
+    applyVolume();
     emit volumeChanged();
 }
 
 void Player::applyVolume()
 {
     // Sliders feel even on a logarithmic (perceptual) scale.
-    m_engine->setVolume(QAudio::convertVolume(m_volume, QAudio::LogarithmicVolumeScale,
+    m_engine->setVolume(QAudio::convertVolume(m_globalVolume * m_volume, QAudio::LogarithmicVolumeScale,
                                               QAudio::LinearVolumeScale));
 }
 
@@ -314,7 +317,7 @@ void Player::toggleMute()
         m_unmutedVolume = m_volume;
         setVolume(0);
     } else {
-        setVolume(m_unmutedVolume > 0 ? m_unmutedVolume : m_volumeMax / 2);
+        setVolume(m_unmutedVolume > 0 ? m_unmutedVolume : 0.5);
     }
 }
 

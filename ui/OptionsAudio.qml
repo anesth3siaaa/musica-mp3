@@ -31,7 +31,7 @@ Item {
 
     OptionRow {
         y: 212 - height / 2
-        label: "volume slider maximum"
+        label: "global app volume"
         OptionSlider {
             id: maxSlider
             anchors.verticalCenter: parent.verticalCenter
@@ -39,12 +39,12 @@ Item {
             to: 1.0
             stepSize: 0.05
             snapMode: Slider.SnapAlways
-            value: Player.volumeMax
-            onMoved: Player.volumeMax = value
+            value: Player.globalVolume
+            onMoved: Player.globalVolume = value
         }
         Value {
             x: maxSlider.width + 20
-            text: Math.round(Player.volumeMax * 100) + "%"
+            text: Math.round(Player.globalVolume * 100) + "%"
         }
     }
 

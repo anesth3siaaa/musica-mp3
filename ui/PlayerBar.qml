@@ -107,9 +107,9 @@ Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         spacing: 48
 
-        // Volume: speaker icon (click to mute) + slider up to the "volume slider
-        // maximum" option. On narrow windows only the icon shows; the mouse
-        // wheel over it changes the volume too.
+        // Volume: speaker icon (click to mute) + slider. The slider is a share
+        // of the "global app volume" option. On narrow windows only the icon
+        // shows; the mouse wheel over it changes the volume too.
         Row {
             id: volume
             anchors.verticalCenter: parent.verticalCenter
@@ -123,11 +123,11 @@ Rectangle {
                 id: speaker
                 anchors.verticalCenter: parent.verticalCenter
                 source: Player.volume <= 0 ? "assets/icons/volume_off.svg"
-                        : Player.volume < Player.volumeMax / 3 ? "assets/icons/volume_mute.svg"
-                        : Player.volume < Player.volumeMax * 2 / 3 ? "assets/icons/volume_down.svg"
+                        : Player.volume < 1 / 3 ? "assets/icons/volume_mute.svg"
+                        : Player.volume < 2 / 3 ? "assets/icons/volume_down.svg"
                         : "assets/icons/volume_up.svg"
                 toolTip: Player.volume <= 0 ? "unmute"
-                         : "volume " + Math.round(Player.volume / Player.volumeMax * 100) + "%"
+                         : "volume " + Math.round(Player.volume * 100) + "%"
                 onClicked: Player.toggleMute()
             }
 
@@ -144,7 +144,7 @@ Rectangle {
                     color: Theme.track
                 }
                 Rectangle {
-                    width: Math.max(height, parent.width * Player.volume / Player.volumeMax)
+                    width: Math.max(height, parent.width * Player.volume)
                     height: parent.height
                     radius: 5
                     color: Theme.accent
@@ -156,7 +156,7 @@ Rectangle {
                     cursorShape: Qt.PointingHandCursor
                     function set(mouseX) {
                         const f = Math.max(0, Math.min(1, (mouseX - 8) / volumeTrack.width))
-                        Player.volume = f * Player.volumeMax
+                        Player.volume = f
                     }
                     onPressed: (mouse) => set(mouse.x)
                     onPositionChanged: (mouse) => { if (pressed) set(mouse.x) }
@@ -166,8 +166,7 @@ Rectangle {
             WheelHandler {
                 target: null
                 onWheel: (event) => {
-                    const step = Player.volumeMax / 20 * (event.angleDelta.y > 0 ? 1 : -1)
-                    Player.volume = Math.max(0, Math.min(Player.volumeMax, Player.volume + step))
+                    Player.volume += event.angleDelta.y > 0 ? 0.05 : -0.05
                 }
             }
         }

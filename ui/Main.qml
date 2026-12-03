@@ -260,8 +260,8 @@ Window {
     Hotkey { action: "previous"; onActivated: Player.previous() }
     Hotkey { action: "forward"; onActivated: Player.seekBy(5000) }
     Hotkey { action: "back"; onActivated: Player.seekBy(-5000) }
-    Hotkey { action: "volumeUp"; onActivated: Player.volume = Math.min(Player.volumeMax, Player.volume + Player.volumeMax / 20) }
-    Hotkey { action: "volumeDown"; onActivated: Player.volume = Math.max(0, Player.volume - Player.volumeMax / 20) }
+    Hotkey { action: "volumeUp"; onActivated: Player.volume += 0.05 }
+    Hotkey { action: "volumeDown"; onActivated: Player.volume -= 0.05 }
     Hotkey { action: "mute"; onActivated: Player.toggleMute() }
     Hotkey {
         action: "queue"
