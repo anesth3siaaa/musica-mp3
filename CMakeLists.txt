@@ -23,6 +23,7 @@ qt_add_executable(musica
     library/TagReader.h    library/TagReader.cpp
     library/AlbumModel.h   library/AlbumModel.cpp
     library/Library.h      library/Library.cpp
+    library/Playlists.h    library/Playlists.cpp
 )
 
 set_source_files_properties(ui/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)

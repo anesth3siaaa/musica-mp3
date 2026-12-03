@@ -1,5 +1,6 @@
 #include "audio/Player.h"
 #include "library/Library.h"
+#include "library/Playlists.h"
 
 #include <QDirIterator>
 #include <QFont>
@@ -39,6 +40,8 @@ int main(int argc, char *argv[])
     Player player;
     qmlRegisterSingletonInstance("Musica.Core", 1, 0, "Library", &library);
     qmlRegisterSingletonInstance("Musica.Core", 1, 0, "Player", &player);
+    Playlists playlists(&library);
+    qmlRegisterSingletonInstance("Musica.Core", 1, 0, "Playlists", &playlists);
 
     QQmlApplicationEngine engine;
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app,
