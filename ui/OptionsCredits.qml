@@ -8,7 +8,7 @@ Item {
 
     readonly property url repositoryUrl: "https://github.com/anesth3siaaa/musica-mp3"
     readonly property string signature:
-        "made with <font color=\"#c93b3b\">&lt;3</font> by ane and the community"
+        "made with <font color=\"#c93b3b\">&lt;3</font>"
     // At small window sizes the signature moves from the bottom-right corner to
     // the end of the scrolling column, so it never overlaps the GitHub panel.
     readonly property bool signatureInCorner:
