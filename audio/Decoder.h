@@ -13,9 +13,9 @@ struct AVPacket;
 struct AVFrame;
 struct SwrContext;
 
-// Decodes one audio file with FFmpeg and converts it to a fixed
-// interleaved output format (sample rate / channels / sample format).
-// Not thread-safe: use from a single thread at a time.
+/// Decodes one audio file with FFmpeg and converts it to a fixed
+/// interleaved output format (sample rate / channels / sample format).
+/// Not thread-safe: use from a single thread at a time.
 class Decoder
 {
 public:
@@ -28,7 +28,7 @@ public:
     void close();
     bool isOpen() const { return m_fmt != nullptr; }
 
-    // Appends the next decoded chunk to `out`. Returns false at end of stream or on error.
+    /// Appends the next decoded chunk to `out`. Returns false at end of stream or on error.
     bool decodeNext(QByteArray &out);
     bool seek(qint64 ms);
 

@@ -125,6 +125,30 @@ elseif(APPLE)
     set_target_properties(musica PROPERTIES MACOSX_BUNDLE_ICON_FILE musica.icns)
 endif()
 
+# API docs: `cmake --build build --target docs` writes build/docs/html/.
+# Settings live in docs/Doxyfile (CI runs it directly to publish to GitHub
+# Pages); this only points the output at the build dir. Optional: the target
+# exists only when Doxygen is installed, and it is not part of the default build.
+find_package(Doxygen OPTIONAL_COMPONENTS dot)
+if(DOXYGEN_FOUND)
+    set(MUSICA_DOXYFILE ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile)
+    if(DOXYGEN_DOT_FOUND)
+        set(MUSICA_HAVE_DOT YES)
+    else()
+        set(MUSICA_HAVE_DOT NO)
+    endif()
+    file(WRITE ${MUSICA_DOXYFILE}
+        "@INCLUDE = ${CMAKE_CURRENT_SOURCE_DIR}/docs/Doxyfile\n"
+        "PROJECT_NUMBER = ${PROJECT_VERSION}\n"
+        "OUTPUT_DIRECTORY = ${CMAKE_CURRENT_BINARY_DIR}/docs\n"
+        "HAVE_DOT = ${MUSICA_HAVE_DOT}\n")
+    add_custom_target(docs
+        COMMAND Doxygen::doxygen ${MUSICA_DOXYFILE}
+        WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+        COMMENT "Generating API docs with Doxygen"
+        VERBATIM)
+endif()
+
 # Install: `cmake --install build --prefix ~/.local` puts the binary, the
 # launcher entry and the icon where Linux desktops look for them, so Wayland
 # shows the Musica icon instead of a generic one.

@@ -18,5 +18,5 @@
 - [ ] Options tabs: themes, plugins, updates
 
 ## Reminders
-- [ ] Thank Barry Shawn for the Neutral Sans font: https://barryshawn.com/
-- [ ] Confirm Neutral Sans's license with him (the font files carry none)
+- [X] Thank Barry Shawn for the Neutral Sans font: https://barryshawn.com/
+- [X] Confirm Neutral Sans's license (the font files carry none)

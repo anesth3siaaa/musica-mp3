@@ -27,7 +27,7 @@ public:
     QVariant data(const QModelIndex &index, int role) const override;
     QHash<int, QByteArray> roleNames() const override;
 
-    void reload(); // re-query from the main-thread DB connection
+    void reload(); ///< re-query from the main-thread DB connection
 
 signals:
     void countChanged();

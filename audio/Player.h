@@ -6,7 +6,7 @@
 
 class AudioEngine;
 
-// QML-facing playback controller: owns the play queue and drives AudioEngine.
+/// QML-facing playback controller: owns the play queue and drives AudioEngine.
 class Player : public QObject
 {
     Q_OBJECT
@@ -18,20 +18,20 @@ class Player : public QObject
     Q_PROPERTY(QString currentPath READ currentPath NOTIFY currentChanged)
     Q_PROPERTY(qint64 position READ position NOTIFY positionChanged)
     Q_PROPERTY(qint64 duration READ duration NOTIFY currentChanged)
-    // Play queue: list of track maps, and the index of the current one (-1 = none).
+    /// Play queue: list of track maps, and the index of the current one (-1 = none).
     Q_PROPERTY(QVariantList queue READ queue NOTIFY queueChanged)
     Q_PROPERTY(int currentIndex READ currentIndex NOTIFY currentChanged)
 
     // Audio settings (options › audio), saved between runs.
-    // Player-bar volume slider, 0..1, as a fraction of globalVolume.
+    /// Player-bar volume slider, 0..1, as a fraction of globalVolume.
     Q_PROPERTY(qreal volume READ volume WRITE setVolume NOTIFY volumeChanged)
-    // "global app volume" (options › audio), 0.1..1 (1 = the file's full level).
-    // The sound level is globalVolume × volume, on a perceptual scale, so
-    // changing it scales everything and leaves the player-bar slider in place.
+    /// "global app volume" (options › audio), 0.1..1 (1 = the file's full level).
+    /// The sound level is globalVolume × volume, on a perceptual scale, so
+    /// changing it scales everything and leaves the player-bar slider in place.
     Q_PROPERTY(qreal globalVolume READ globalVolume WRITE setGlobalVolume NOTIFY volumeChanged)
     Q_PROPERTY(bool crossfade READ crossfade WRITE setCrossfade NOTIFY crossfadeChanged)
     Q_PROPERTY(qreal crossfadeSeconds READ crossfadeSeconds WRITE setCrossfadeSeconds NOTIFY crossfadeChanged)
-    // [{ id, name }]; the first entry (id "") follows the system default.
+    /// [{ id, name }]; the first entry (id "") follows the system default.
     Q_PROPERTY(QVariantList outputDevices READ outputDevices NOTIFY outputDevicesChanged)
     Q_PROPERTY(QString outputDevice READ outputDevice WRITE setOutputDevice NOTIFY outputDevicesChanged)
 
@@ -61,10 +61,10 @@ public:
     QString outputDevice() const { return m_outputDevice; }
     void setOutputDevice(const QString &id);
 
-    // tracks: list of { path, title, artist, album } maps (see Library::tracksForAlbum)
+    /// tracks: list of { path, title, artist, album } maps (see Library::tracksForAlbum)
     Q_INVOKABLE void playTracks(const QVariantList &tracks, int startIndex = 0);
-    Q_INVOKABLE void playNext(const QVariantList &tracks);   // insert right after the current song
-    Q_INVOKABLE void addToQueue(const QVariantList &tracks); // append to the end
+    Q_INVOKABLE void playNext(const QVariantList &tracks);   ///< insert right after the current song
+    Q_INVOKABLE void addToQueue(const QVariantList &tracks); ///< append to the end
     Q_INVOKABLE void jumpTo(int index);
     Q_INVOKABLE void removeAt(int index);
     Q_INVOKABLE void clearUpcoming();
@@ -73,7 +73,7 @@ public:
     Q_INVOKABLE void previous();
     Q_INVOKABLE void seekFraction(qreal fraction);
     Q_INVOKABLE void seekBy(qint64 ms);
-    // Mutes, or restores the volume from before muting.
+    /// Mutes, or restores the volume from before muting.
     Q_INVOKABLE void toggleMute();
 
 signals:
@@ -84,7 +84,7 @@ signals:
     void volumeChanged();
     void crossfadeChanged();
     void outputDevicesChanged();
-    // Emitted by playNext/addToQueue, for UI feedback.
+    /// Emitted by playNext/addToQueue, for UI feedback.
     void queued(int count, bool next);
 
 private:

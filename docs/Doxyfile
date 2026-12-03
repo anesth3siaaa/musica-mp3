@@ -1,0 +1,31 @@
+# Doxygen settings for the Musica API docs. Paths are relative to the repo
+# root: run `doxygen docs/Doxyfile` from there (CI does), or use the CMake
+# `docs` target, which includes this file and writes into the build dir.
+
+PROJECT_NAME           = Musica
+PROJECT_BRIEF          = "Native desktop music player"
+OUTPUT_DIRECTORY       = build/docs
+
+INPUT                  = app audio library platform docs
+FILE_PATTERNS          = *.h *.cpp *.md
+RECURSIVE              = YES
+USE_MDFILE_AS_MAINPAGE = docs/index.md
+FULL_PATH_NAMES        = YES
+STRIP_FROM_PATH        = .
+
+EXTRACT_ALL            = YES
+EXTRACT_PRIVATE        = YES
+EXTRACT_STATIC         = YES
+JAVADOC_AUTOBRIEF      = YES
+SOURCE_BROWSER         = YES
+GENERATE_TREEVIEW      = YES
+GENERATE_LATEX         = NO
+WARN_IF_UNDOCUMENTED   = NO
+
+# Qt macros that would otherwise confuse the parser.
+MACRO_EXPANSION        = YES
+PREDEFINED             = Q_OBJECT= Q_INVOKABLE= Q_GADGET= QML_ELEMENT=
+
+# Class/include graphs need Graphviz (dot); CMake and CI turn this on when
+# it's installed.
+HAVE_DOT               = NO

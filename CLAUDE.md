@@ -35,6 +35,8 @@ cmake --build build
 ./build/musica
 # optional, Linux: launcher entry + icon (needed for the icon on Wayland)
 cmake --install build --prefix ~/.local
+# optional: API docs with Doxygen (target exists only if doxygen is installed)
+cmake --build build --target docs   # -> build/docs/html/index.html
 ```
 Step-by-step plans live in `docs/steps/` (start with `01-first-window.md`).
 
@@ -45,6 +47,8 @@ Step-by-step plans live in `docs/steps/` (start with `01-first-window.md`).
 - App icon: `ui/assets/images/musica.svg` is the source; `platform/windows/musica.ico` and
   `platform/macos/musica.icns` are generated from it (regenerate both when it changes).
 - Keep platform-specific code isolated under `platform/`.
+- Doc comments in headers use `///` (or `///<` after a member) so Doxygen picks
+  them up; plain `//` is for implementation notes and group labels.
 - Code style and tests: TBD.
 
 ## Open questions
