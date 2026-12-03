@@ -13,6 +13,8 @@ Item {
     readonly property int cellH: Theme.coverSize + Theme.captionHeight + Theme.coverGapY
     readonly property int columns: Math.max(1, Math.floor((width + Theme.coverGapX) / cellW))
 
+    TrackMenu { id: menu }
+
     GridView {
         id: grid
         width: root.columns * root.cellW
@@ -85,7 +87,15 @@ Item {
                 height: Theme.coverSize + Theme.captionHeight
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: root.albumActivated(cell.albumKey)
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                onClicked: (mouse) => {
+                    if (mouse.button === Qt.RightButton) {
+                        const tracks = Library.albumDetails(cell.albumKey).tracks || []
+                        menu.openFor(tracks, 0, tracks, "play")
+                    } else {
+                        root.albumActivated(cell.albumKey)
+                    }
+                }
             }
         }
     }

@@ -8,6 +8,9 @@ Item {
     id: root
 
     property string albumKey
+    // Width covered on the right (the open queue panel), so the track list and
+    // its buttons stay reachable instead of sitting under the panel.
+    property real rightInset: 0
     property var album: ({})
     signal back()
 
@@ -97,39 +100,59 @@ Item {
             font.pixelSize: Theme.fontBody
         }
         Item { width: 1; height: 8 }
-        Rectangle { // play pill
-            width: 160
-            height: 52
-            radius: Theme.tabRadius
-            color: playMouse.containsMouse ? Qt.lighter(Theme.accent, 1.1) : Theme.accent
-            Row {
-                anchors.centerIn: parent
-                spacing: 8
-                Image {
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 28; height: 28
-                    source: "assets/icons/play_arrow_filled.svg"
-                    sourceSize: Qt.size(28, 28)
+        Row {
+            spacing: 20
+
+            Rectangle { // play pill
+                width: 160
+                height: 52
+                radius: Theme.tabRadius
+                color: playMouse.containsMouse ? Qt.lighter(Theme.accent, 1.1) : Theme.accent
+                Row {
+                    anchors.centerIn: parent
+                    spacing: 8
+                    Image {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 28; height: 28
+                        source: "assets/icons/play_arrow_filled.svg"
+                        sourceSize: Qt.size(28, 28)
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "play"
+                        color: Theme.textPrimary
+                        font.family: Theme.fontFamily
+                        font.pixelSize: Theme.fontField
+                    }
                 }
-                Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: "play"
-                    color: Theme.textPrimary
-                    font.family: Theme.fontFamily
-                    font.pixelSize: Theme.fontField
+                MouseArea {
+                    id: playMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: Player.playTracks(root.tracks, 0)
                 }
             }
-            MouseArea {
-                id: playMouse
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: Player.playTracks(root.tracks, 0)
+            IconButton {
+                anchors.verticalCenter: parent.verticalCenter
+                source: "assets/icons/playlist_play.svg"
+                toolTip: root.album.isSingle ? "play next" : "play album next"
+                onClicked: Player.playNext(root.tracks)
+            }
+            IconButton {
+                anchors.verticalCenter: parent.verticalCenter
+                source: "assets/icons/playlist_add.svg"
+                toolTip: root.album.isSingle ? "add to queue" : "add album to queue"
+                onClicked: Player.addToQueue(root.tracks)
             }
         }
     }
 
+    TrackMenu { id: menu }
+
     // ---- Track list panel ----
+    // A single click only selects a song, so a stray trackpad tap can't replace
+    // the queue. Double-click, right-click or the row's buttons act on it.
     Rectangle {
         id: panel
         anchors.top: cover.bottom
@@ -137,10 +160,11 @@ Item {
         anchors.left: parent.left
         anchors.leftMargin: 36
         anchors.right: parent.right
-        anchors.rightMargin: 36
+        anchors.rightMargin: 36 + root.rightInset
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 24
         radius: Theme.barRadius
+        Behavior on anchors.rightMargin { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
         color: Theme.surface
 
         ListView {
@@ -150,13 +174,18 @@ Item {
             clip: true
             boundsBehavior: Flickable.StopAtBounds
             model: root.tracks
+            currentIndex: -1
+            // ListView selects row 0 whenever the model loads; start with no selection.
+            onCountChanged: currentIndex = -1
 
             delegate: Item {
                 id: row
                 required property var modelData
                 required property int index
                 readonly property bool current: Player.currentPath === modelData.path
+                readonly property bool selected: ListView.isCurrentItem
                 readonly property bool showArtist: modelData.artist !== root.album.artist
+                readonly property bool hovered: rowMouse.containsMouse || buttons.anyHovered
 
                 width: ListView.view.width
                 height: 64
@@ -165,7 +194,23 @@ Item {
                     anchors.fill: parent
                     radius: Theme.tabRadius
                     color: "white"
-                    opacity: rowMouse.containsMouse ? 0.06 : 0
+                    opacity: row.selected ? 0.1 : row.hovered ? 0.06 : 0
+                }
+
+                MouseArea {
+                    id: rowMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton
+                    onClicked: (mouse) => {
+                        list.currentIndex = row.index
+                        if (mouse.button === Qt.RightButton)
+                            menu.openFor(root.tracks, row.index, [row.modelData], "play from here")
+                    }
+                    onDoubleClicked: (mouse) => {
+                        if (mouse.button === Qt.LeftButton)
+                            Player.playTracks(root.tracks, row.index)
+                    }
                 }
 
                 Text { // track number, or a note on the playing track
@@ -182,7 +227,7 @@ Item {
                 Column {
                     anchors.left: parent.left
                     anchors.leftMargin: 80
-                    anchors.right: duration.left
+                    anchors.right: buttons.left
                     anchors.rightMargin: 24
                     anchors.verticalCenter: parent.verticalCenter
                     Text {
@@ -204,23 +249,32 @@ Item {
                     }
                 }
 
+                TrackButtons {
+                    id: buttons
+                    readonly property bool anyHovered: children[0].hovered || children[1].hovered
+                                                       || children[2].hovered
+                    anchors.right: duration.left
+                    anchors.rightMargin: 32
+                    anchors.verticalCenter: parent.verticalCenter
+                    playLabel: "play from here"
+                    // Always visible (dimmed) so they're discoverable without hovering.
+                    opacity: row.hovered || row.selected ? 1.0 : 0.45
+                    onPlay: Player.playTracks(root.tracks, row.index)
+                    onPlayNext: Player.playNext([row.modelData])
+                    onAddToQueue: Player.addToQueue([row.modelData])
+                }
+
                 Text {
                     id: duration
                     anchors.right: parent.right
                     anchors.rightMargin: 24
                     anchors.verticalCenter: parent.verticalCenter
+                    width: 56
+                    horizontalAlignment: Text.AlignRight
                     text: row.modelData.durationMs > 0 ? root.formatTime(row.modelData.durationMs) : ""
                     color: Theme.textSecondary
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontField
-                }
-
-                MouseArea {
-                    id: rowMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: Player.playTracks(root.tracks, row.index)
                 }
             }
         }

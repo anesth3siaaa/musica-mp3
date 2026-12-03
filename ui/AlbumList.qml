@@ -12,6 +12,8 @@ ListView {
     boundsBehavior: Flickable.StopAtBounds
     model: Library.albums
 
+    TrackMenu { id: menu }
+
     delegate: Item {
         id: row
         required property string albumKey
@@ -71,7 +73,15 @@ ListView {
             anchors.bottomMargin: Theme.listRowPitch - Theme.listCoverSize
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
-            onClicked: root.albumActivated(row.albumKey)
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            onClicked: (mouse) => {
+                if (mouse.button === Qt.RightButton) {
+                    const tracks = Library.albumDetails(row.albumKey).tracks || []
+                    menu.openFor(tracks, 0, tracks, "play")
+                } else {
+                    root.albumActivated(row.albumKey)
+                }
+            }
         }
     }
 }

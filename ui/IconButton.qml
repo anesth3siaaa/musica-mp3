@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls.Basic
 
 // Clickable Material icon exported from Figma (icons already carry their color).
 Item {
@@ -7,6 +8,12 @@ Item {
     property url source
     property int size: 32
     property bool mirror: false
+    property string toolTip: ""
+    readonly property alias hovered: mouse.containsMouse
+
+    ToolTip.visible: toolTip.length > 0 && mouse.containsMouse
+    ToolTip.delay: 500
+    ToolTip.text: toolTip
     signal clicked()
 
     implicitWidth: size

@@ -17,6 +17,7 @@ Window {
 
     readonly property bool maximized: visibility === Window.Maximized
     property string page: "library"     // "library" | "album" | "options"
+    property bool queueOpen: false
 
     function openAlbum(key) {
         albumPage.albumKey = key
@@ -170,6 +171,7 @@ Window {
         // ---- Album page ----
         AlbumPage {
             id: albumPage
+            rightInset: queuePanel.open ? queuePanel.width - 12 : 0
             visible: window.page === "album"
             anchors.top: divider.bottom
             anchors.left: parent.left
@@ -190,8 +192,52 @@ Window {
             onBack: window.page = "library"
         }
 
+        // Queue side panel (Figma: Desktop - 5). Starts below the page heading and
+        // runs down behind the player bar, which is declared after it.
+        QueuePanel {
+            id: queuePanel
+            open: window.queueOpen && window.page !== "options"
+            y: divider.y + divider.height + 101
+            height: parent.height - y
+        }
+
+        // "added to queue" pill (style of the Figma notification pills, Frame 13).
+        Rectangle {
+            id: toast
+            property string message
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: playerBar.top
+            anchors.bottomMargin: 16
+            width: toastText.implicitWidth + 48
+            height: 40
+            radius: height / 2
+            color: Theme.accent
+            opacity: 0
+            visible: opacity > 0
+            Text {
+                id: toastText
+                anchors.centerIn: parent
+                text: toast.message
+                color: Theme.textPrimary
+                font.family: Theme.fontFamily
+                font.pixelSize: Theme.fontBody
+            }
+            Behavior on opacity { NumberAnimation { duration: 180 } }
+            Timer { id: toastTimer; interval: 1800; onTriggered: toast.opacity = 0 }
+            function show(text) { message = text; opacity = 1; toastTimer.restart() }
+            Connections {
+                target: Player
+                function onQueued(count, next) {
+                    const what = count === 1 ? "1 song" : count + " songs"
+                    toast.show(next ? "playing " + what + " next" : "added " + what + " to queue")
+                }
+            }
+        }
+
         PlayerBar {
             id: playerBar
+            queueOpen: queuePanel.open
+            onMenuClicked: window.queueOpen = !window.queueOpen
             visible: window.page !== "options"
             anchors.left: parent.left
             anchors.right: parent.right

@@ -5,6 +5,7 @@ import Musica.Core
 Rectangle {
     id: root
 
+    property bool queueOpen: false
     signal settingsClicked()
     signal menuClicked()
 
@@ -106,7 +107,8 @@ Rectangle {
         spacing: 48
 
         IconButton {
-            source: "assets/icons/menu.svg"
+            source: root.queueOpen ? "assets/icons/menu_open.svg" : "assets/icons/menu.svg"
+            toolTip: root.queueOpen ? "hide queue" : "show queue"
             onClicked: root.menuClicked()
         }
         IconButton {
