@@ -1,0 +1,3 @@
+// Windows resource script: embeds the app icon in musica.exe (Explorer,
+// taskbar, Alt-Tab). Generated from ui/assets/images/musica.svg.
+IDI_ICON1 ICON "musica.ico"

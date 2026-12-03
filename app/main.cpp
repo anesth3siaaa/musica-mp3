@@ -5,6 +5,7 @@
 #include <QFont>
 #include <QFontDatabase>
 #include <QGuiApplication>
+#include <QIcon>
 #include <QQmlApplicationEngine>
 #include <QQmlEngine>
 
@@ -18,6 +19,11 @@ int main(int argc, char *argv[])
     QGuiApplication::setOrganizationName(QStringLiteral("Musica"));
     QGuiApplication::setApplicationName(QStringLiteral("Musica"));
     QGuiApplication::setApplicationVersion(QStringLiteral("0.1.0"));
+    // Wayland matches the window to platform/linux/musica.desktop by this name
+    // to pick the icon; X11, Windows and some Wayland desktops use the window
+    // icon directly.
+    QGuiApplication::setDesktopFileName(QStringLiteral("musica"));
+    QGuiApplication::setWindowIcon(QIcon(QStringLiteral(":/qt/qml/Musica/ui/assets/images/musica.svg")));
 
     av_log_set_level(AV_LOG_ERROR);
 

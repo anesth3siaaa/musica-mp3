@@ -73,6 +73,7 @@ qt_add_qml_module(musica
         ui/assets/fonts/NeutralSans_Bold.ttf
         ui/assets/fonts/NeutralSans_Black.ttf
         ui/assets/images/github.png
+        ui/assets/images/musica.svg
 )
 
 target_include_directories(musica PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
@@ -90,3 +91,14 @@ set_target_properties(musica PROPERTIES
     WIN32_EXECUTABLE TRUE
     MACOSX_BUNDLE TRUE
 )
+
+# App icon. The source is ui/assets/images/musica.svg (also the window icon at
+# runtime); platform/ holds the per-OS formats generated from it.
+if(WIN32)
+    target_sources(musica PRIVATE platform/windows/musica.rc)
+elseif(APPLE)
+    set(MUSICA_ICNS ${CMAKE_CURRENT_SOURCE_DIR}/platform/macos/musica.icns)
+    set_source_files_properties(${MUSICA_ICNS} PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+    target_sources(musica PRIVATE ${MUSICA_ICNS})
+    set_target_properties(musica PROPERTIES MACOSX_BUNDLE_ICON_FILE musica.icns)
+endif()
