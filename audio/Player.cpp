@@ -295,6 +295,29 @@ void Player::seekFraction(qreal fraction)
     emit positionChanged();
 }
 
+void Player::seekBy(qint64 ms)
+{
+    if (!hasTrack())
+        return;
+    const qint64 target = m_engine->positionMs() + ms;
+    if (m_engine->durationMs() > 0 && target >= m_engine->durationMs()) {
+        next(); // skipping past the end moves on, like reaching it would
+        return;
+    }
+    m_engine->seek(qMax<qint64>(0, target));
+    emit positionChanged();
+}
+
+void Player::toggleMute()
+{
+    if (m_volume > 0) {
+        m_unmutedVolume = m_volume;
+        setVolume(0);
+    } else {
+        setVolume(m_unmutedVolume > 0 ? m_unmutedVolume : m_volumeMax / 2);
+    }
+}
+
 void Player::playIndex(int index, bool autoplay)
 {
     // Skip over files that fail to open.

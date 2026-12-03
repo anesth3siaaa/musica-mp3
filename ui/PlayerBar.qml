@@ -115,7 +115,6 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             spacing: 12
 
-            property real unmuted: Player.volume > 0 ? Player.volume : Player.volumeMax / 2
             // Room between the now-playing column and the menu/settings buttons.
             readonly property real room: (root.width - 481) / 2 - 64 - 32 * 2 - 48 * 2 - 32 - 12 - 24
             readonly property real sliderWidth: Math.min(120, room)
@@ -129,14 +128,7 @@ Rectangle {
                         : "assets/icons/volume_up.svg"
                 toolTip: Player.volume <= 0 ? "unmute"
                          : "volume " + Math.round(Player.volume / Player.volumeMax * 100) + "%"
-                onClicked: {
-                    if (Player.volume > 0) {
-                        volume.unmuted = Player.volume
-                        Player.volume = 0
-                    } else {
-                        Player.volume = volume.unmuted
-                    }
-                }
+                onClicked: Player.toggleMute()
             }
 
             Item {

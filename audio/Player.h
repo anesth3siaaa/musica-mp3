@@ -70,6 +70,9 @@ public:
     Q_INVOKABLE void next();
     Q_INVOKABLE void previous();
     Q_INVOKABLE void seekFraction(qreal fraction);
+    Q_INVOKABLE void seekBy(qint64 ms);
+    // Mutes, or restores the volume from before muting.
+    Q_INVOKABLE void toggleMute();
 
 signals:
     void playingChanged();
@@ -97,6 +100,7 @@ private:
 
     qreal m_volume = 1.0;
     qreal m_volumeMax = 1.0;
+    qreal m_unmutedVolume = 0;
     bool m_crossfade = false;
     qreal m_crossfadeSeconds = 2.0;
     QString m_outputDevice;
