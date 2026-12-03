@@ -42,6 +42,8 @@ singleton). The screens are still to build: see "To do" below.
 4. "save" in the queue panel (save queue as playlist).
 5. "added N songs to …" pill.
 
-Icons downloaded for these (Material Symbols, recolored `#E7E0E8`, not yet
-committed): `library_add`, `playlist_remove`, `edit`, `add_photo_alternate`,
-`delete`, `drag_indicator`, `add`.
+Placeholder icons for these are in `ui/assets/icons/` (Material Symbols,
+recolored `#E7E0E8`) but **not registered in CMakeLists.txt**, so they aren't
+built into the app yet: `library_add`, `playlist_remove`, `edit`,
+`add_photo_alternate`, `delete`, `drag_indicator`, `add`. Register them when
+the screens land.
