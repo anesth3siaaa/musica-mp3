@@ -1,7 +1,13 @@
 # Step 04 — Playlists
 
-Status: **back end done** (`library/Playlists.{h,cpp}`, the `Playlists` QML
-singleton). The screens are still to build: see "To do" below.
+Status:
+- **Back end:** done (`library/Playlists.{h,cpp}`, the `Playlists` QML singleton).
+- **Stage 1, browse and play:** done. Playlists tab grid (`PlaylistGrid`,
+  `PlaylistCover` with picture or mosaic), playlist page (`PlaylistPage`):
+  play / play next / add to queue, song rows with buttons and right-click
+  menu, missing songs dimmed and skipped. Empty state points to the
+  playlists folder.
+- **Stages 2 and 3:** to do (items 1–5 below, minus what stage 1 covered).
 
 ## Decisions
 - **One `.m3u8` file per playlist** in the playlists folder

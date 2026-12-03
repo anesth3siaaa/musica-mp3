@@ -54,6 +54,9 @@ qt_add_qml_module(musica
         ui/OptionsCredits.qml
         ui/OptionsAudio.qml
         ui/OptionsHotkeys.qml
+        ui/PlaylistCover.qml
+        ui/PlaylistGrid.qml
+        ui/PlaylistPage.qml
         ui/OptionRow.qml
         ui/OptionSlider.qml
         ui/OptionCheckBox.qml

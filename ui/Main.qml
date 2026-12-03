@@ -16,12 +16,17 @@ Window {
     flags: Qt.Window | Qt.FramelessWindowHint
 
     readonly property bool maximized: visibility === Window.Maximized
-    property string page: "library"     // "library" | "album" | "options"
+    property string page: "library"     // "library" | "album" | "playlist" | "options"
     property bool queueOpen: false
 
     function openAlbum(key) {
         albumPage.albumKey = key
         window.page = "album"
+    }
+
+    function openPlaylist(path) {
+        playlistPage.playlistPath = path
+        window.page = "playlist"
     }
 
     function openOptions(tab) {
@@ -73,6 +78,8 @@ Window {
 
             readonly property bool albumsTab: titleBar.currentTab === 0
             readonly property bool hasAlbums: Library.albums.count > 0
+            readonly property bool hasPlaylists: Playlists.list.length > 0
+            readonly property bool empty: albumsTab ? !hasAlbums : !hasPlaylists
             readonly property bool listView: appSettings.libraryView === 1
 
             Text {
@@ -121,6 +128,18 @@ Window {
                 onAlbumActivated: (key) => window.openAlbum(key)
             }
 
+            PlaylistGrid {
+                visible: !libraryPage.albumsTab && libraryPage.hasPlaylists
+                anchors.top: heading.bottom
+                anchors.topMargin: 41
+                anchors.bottom: parent.bottom
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.leftMargin: 120
+                anchors.rightMargin: 120
+                onPlaylistActivated: (path) => window.openPlaylist(path)
+            }
+
             AlbumList {
                 visible: libraryPage.albumsTab && libraryPage.hasAlbums && libraryPage.listView
                 anchors.top: heading.bottom
@@ -136,7 +155,7 @@ Window {
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 30
-                visible: !libraryPage.albumsTab || !libraryPage.hasAlbums
+                visible: libraryPage.empty
                 spacing: 6
 
                 Text {
@@ -151,7 +170,8 @@ Window {
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
                     visible: !Library.scanning || !libraryPage.albumsTab
-                    text: !libraryPage.albumsTab ? "playlists are coming soon."
+                    // Creating playlists in the app comes with step 04 stage 2.
+                    text: !libraryPage.albumsTab ? "put .m3u8 playlists in your <u>playlists folder</u>."
                           : "add albums or playlists in the <u>settings</u>."
                     textFormat: Text.StyledText
                     color: Theme.textSecondary
@@ -160,9 +180,8 @@ Window {
 
                     MouseArea {
                         anchors.fill: parent
-                        enabled: libraryPage.albumsTab
-                        cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                        onClicked: window.openOptions(1) // files tab
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: window.openOptions(1) // files tab (shows both folders)
                     }
                 }
             }
@@ -173,6 +192,18 @@ Window {
             id: albumPage
             rightInset: queuePanel.open ? queuePanel.width - 12 : 0
             visible: window.page === "album"
+            anchors.top: divider.bottom
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: playerBar.top
+            onBack: window.page = "library"
+        }
+
+        // ---- Playlist page ----
+        PlaylistPage {
+            id: playlistPage
+            rightInset: queuePanel.open ? queuePanel.width - 12 : 0
+            visible: window.page === "playlist"
             anchors.top: divider.bottom
             anchors.left: parent.left
             anchors.right: parent.right
