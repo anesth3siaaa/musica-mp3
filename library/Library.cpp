@@ -30,6 +30,7 @@ const QStringList kAudioPatterns = {
     QStringLiteral("*.webm"), QStringLiteral("*.weba"), QStringLiteral("*.mp4"),
     QStringLiteral("*.m4b"), QStringLiteral("*.mpc"),  QStringLiteral("*.tta"),
     QStringLiteral("*.spx"), QStringLiteral("*.ac3"),  QStringLiteral("*.caf"),
+    QStringLiteral("*.mkv"),
 };
 
 // Title fallback from the file name, without a trailing yt-dlp style

@@ -69,6 +69,22 @@ bool read(const QString &path, TrackTags &out)
         }
     }
 
+    // Matroska/WebM (e.g. yt-dlp --embed-thumbnail) stores the cover as a file
+    // attachment instead: an attachment stream whose mimetype is an image.
+    if (out.coverData.isEmpty()) {
+        for (unsigned i = 0; i < fmt->nb_streams; ++i) {
+            AVStream *st = fmt->streams[i];
+            if (st->codecpar->codec_type != AVMEDIA_TYPE_ATTACHMENT || st->codecpar->extradata_size <= 0)
+                continue;
+            const AVDictionaryEntry *mime = av_dict_get(st->metadata, "mimetype", nullptr, 0);
+            if (mime && QByteArray(mime->value).startsWith("image/")) {
+                out.coverData = QByteArray(reinterpret_cast<const char *>(st->codecpar->extradata),
+                                           st->codecpar->extradata_size);
+                break;
+            }
+        }
+    }
+
     avformat_close_input(&fmt);
     return true;
 }
