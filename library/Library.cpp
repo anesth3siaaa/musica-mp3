@@ -10,6 +10,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QHash>
+#include <QRegularExpression>
 #include <QSet>
 #include <QSqlQuery>
 #include <QStandardPaths>
@@ -23,7 +24,22 @@ const QStringList kAudioPatterns = {
     QStringLiteral("*.aac"), QStringLiteral("*.wav"),  QStringLiteral("*.aif"),
     QStringLiteral("*.aiff"), QStringLiteral("*.wma"), QStringLiteral("*.ape"),
     QStringLiteral("*.wv"),  QStringLiteral("*.mka"),  QStringLiteral("*.alac"),
+    // Containers often used for downloaded audio (e.g. yt-dlp). Files without an
+    // audio stream are rejected by TagReader.
+    QStringLiteral("*.webm"), QStringLiteral("*.weba"), QStringLiteral("*.mp4"),
+    QStringLiteral("*.m4b"), QStringLiteral("*.mpc"),  QStringLiteral("*.tta"),
+    QStringLiteral("*.spx"), QStringLiteral("*.ac3"),  QStringLiteral("*.caf"),
 };
+
+// Title fallback from the file name, without a trailing yt-dlp style
+// video id: "Floods [R5pr9lDaEyw]" -> "Floods".
+QString titleFromFileName(const QFileInfo &fi)
+{
+    static const QRegularExpression videoId(QStringLiteral("\\s*\\[[A-Za-z0-9_-]{11}\\]$"));
+    QString name = fi.completeBaseName();
+    name.remove(videoId);
+    return name.isEmpty() ? fi.completeBaseName() : name;
+}
 
 const QStringList kCoverNames = {
     QStringLiteral("cover.jpg"), QStringLiteral("cover.png"), QStringLiteral("folder.jpg"),
@@ -90,7 +106,7 @@ void scanInto(QSqlDatabase db, const QStringList &folders)
             if (!TagReader::read(path, t))
                 continue;
 
-            const QString title = t.title.isEmpty() ? fi.completeBaseName() : t.title;
+            const QString title = t.title.isEmpty() ? titleFromFileName(fi) : t.title;
             const QString artist = t.artist.isEmpty() ? QStringLiteral("Unknown artist") : t.artist;
             const QString album = t.album.isEmpty() ? QStringLiteral("Unknown album") : t.album;
             const QString albumArtist = t.albumArtist.isEmpty() ? artist : t.albumArtist;
