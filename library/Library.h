@@ -42,6 +42,8 @@ public:
     // { key, isSingle, title, artist, cover, totalMs,
     //   tracks: [{ path, title, artist, album, durationMs, trackNo, cover }] }
     Q_INVOKABLE QVariantMap albumDetails(const QString &albumKey) const;
+    // All tags plus audio/file details of one file (see TagReader::describe).
+    Q_INVOKABLE QVariantMap fileMetadata(const QString &path) const;
 
 signals:
     void foldersChanged();

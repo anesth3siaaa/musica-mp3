@@ -2,6 +2,7 @@
 
 #include <QByteArray>
 #include <QString>
+#include <QVariantMap>
 
 struct TrackTags
 {
@@ -20,5 +21,10 @@ namespace TagReader {
 // Reads tags, duration and embedded cover with FFmpeg. Returns false if the
 // file isn't a readable audio file.
 bool read(const QString &path, TrackTags &out);
+
+// Everything worth showing about a file, for the "show metadata" popup:
+// { sections: [ { title, rows: [ { key, value } ] } ] } with "tags", "audio"
+// and "file" sections. Empty map if the file can't be opened.
+QVariantMap describe(const QString &path);
 
 } // namespace TagReader

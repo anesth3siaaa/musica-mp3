@@ -356,6 +356,11 @@ QVariantMap Library::albumDetails(const QString &albumKey) const
     };
 }
 
+QVariantMap Library::fileMetadata(const QString &path) const
+{
+    return TagReader::describe(path);
+}
+
 QVariantList Library::tracksForAlbum(const QString &albumKey) const
 {
     QVariantList out;

@@ -2,8 +2,9 @@ import QtQuick
 import QtQuick.Controls.Basic
 import Musica.Core
 
-// Right-click menu for songs and albums. TrackButtons offers the same three
-// actions as visible buttons, so every action is reachable without right-click.
+// Right-click menu for songs and albums. TrackButtons offers the first three
+// actions as visible buttons, so they're reachable without right-click.
+// "show metadata" is right-click only, and only for a single song.
 Menu {
     id: root
 
@@ -13,6 +14,8 @@ Menu {
     // What "play next" / "add to queue" add.
     property var queueTracks: []
     property string playLabel: "play"
+
+    readonly property bool singleSong: queueTracks.length === 1
 
     // Opens at the mouse with the given tracks.
     function openFor(playTracks, playIndex, queueTracks, playLabel) {
@@ -80,4 +83,17 @@ Menu {
         iconSource: "assets/icons/playlist_add.svg"
         onTriggered: Player.addToQueue(root.queueTracks)
     }
+    MenuSeparator {
+        visible: root.singleSong
+        height: visible ? implicitHeight : 0
+        contentItem: Rectangle { implicitHeight: 1; color: "#5a5a5a" }
+    }
+    Entry {
+        visible: root.singleSong
+        text: "show metadata"
+        iconSource: "assets/icons/info.svg"
+        onTriggered: metadata.show(root.queueTracks[0])
+    }
+
+    MetadataPopup { id: metadata }
 }

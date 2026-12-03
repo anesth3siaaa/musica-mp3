@@ -25,6 +25,12 @@ Manage the play queue without accidentally replacing it.
   trackpad tap can't replace the queue.
 - **Feedback:** a purple pill above the player bar says "added N songs to
   queue" or "playing N songs next".
+- **Show metadata** (right-click only, single songs only; hidden on album tiles
+  with several songs): a popup styled after the Figma notification popups
+  (`Frame 12`). It lists every tag in the file, the audio details (codec,
+  sample rate, channels, bit depth, bitrate, length) and the file details
+  (path, container, size, modified, cover art). Values are selectable for
+  copying; Esc, clicking outside, or "close" dismiss it.
 - **Matroska files:** `.mkv` is scanned, and covers stored as Matroska
   attachments (what `yt-dlp --embed-thumbnail` produces) are read.
 
@@ -34,7 +40,7 @@ Manage the play queue without accidentally replacing it.
 - When the last song ends, the queue is cleared.
 
 ## Icons
-`playlist_play` (play next) and `playlist_add` (add to queue) come from Google
+`playlist_play` (play next), `playlist_add` (add to queue) and `info` (show metadata) come from Google
 Material Symbols (Apache-2.0), the same family as the Figma icons, recolored
 to the Figma icon color `#E7E0E8`. Figma has no icons for these actions.
 
