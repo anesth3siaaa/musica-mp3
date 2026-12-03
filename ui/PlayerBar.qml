@@ -35,24 +35,36 @@ Rectangle {
         }
     }
 
-    // Now playing + progress, centered.
-    Text {
-        id: nowPlaying
-        width: 481
+    // Now playing: song title, then "album · artist" underneath; progress below.
+    Column {
         anchors.horizontalCenter: parent.horizontalCenter
-        y: 16
-        height: 46
-        horizontalAlignment: Text.AlignHCenter
-        verticalAlignment: Text.AlignVCenter
-        text: Player.hasTrack ? Player.title + " - " + Player.artist : ""
-        color: Theme.accent
-        font.family: Theme.fontFamily
-        font.pixelSize: Theme.fontNowPlaying
-        wrapMode: Text.Wrap
-        maximumLineCount: 2
-        elide: Text.ElideRight
-        fontSizeMode: Text.VerticalFit
-        minimumPixelSize: 16
+        y: 12
+        width: 481
+        spacing: 0
+
+        Text {
+            width: parent.width
+            height: 32
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+            text: Player.title
+            color: Theme.accent
+            font.family: Theme.fontFamily
+            font.pixelSize: Theme.fontNowPlaying
+            elide: Text.ElideRight
+        }
+        Text {
+            width: parent.width
+            height: 24
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+            visible: Player.hasTrack
+            text: [Player.album, Player.artist].filter(s => s.length > 0).join(" · ")
+            color: Theme.textSecondary
+            font.family: Theme.fontFamily
+            font.pixelSize: Theme.fontBody
+            elide: Text.ElideRight
+        }
     }
 
     Item {

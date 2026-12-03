@@ -12,6 +12,7 @@
 #include <QHash>
 #include <QRegularExpression>
 #include <QSet>
+#include <QSettings>
 #include <QSqlQuery>
 #include <QStandardPaths>
 #include <QtConcurrent>
@@ -108,9 +109,13 @@ void scanInto(QSqlDatabase db, const QStringList &folders)
 
             const QString title = t.title.isEmpty() ? titleFromFileName(fi) : t.title;
             const QString artist = t.artist.isEmpty() ? QStringLiteral("Unknown artist") : t.artist;
-            const QString album = t.album.isEmpty() ? QStringLiteral("Unknown album") : t.album;
+            // A song without an album tag is a "single": its own entry keyed by path,
+            // so untagged downloads don't all collapse into one "Unknown album".
+            const QString album = t.album;
             const QString albumArtist = t.albumArtist.isEmpty() ? artist : t.albumArtist;
-            const QString albumKey = albumArtist.toLower() + QChar(0x1f) + album.toLower();
+            const QString albumKey = album.isEmpty()
+                ? QStringLiteral("single") + QChar(0x1f) + path
+                : albumArtist.toLower() + QChar(0x1f) + album.toLower();
 
             QString coverPath;
             if (!t.coverData.isEmpty()) {
@@ -168,9 +173,25 @@ void scanFolders(const QStringList &folders)
 
 } // namespace
 
+namespace {
+
+QString settingsKeyAlbumsFolder() { return QStringLiteral("library/albumsFolder"); }
+
+bool isInside(const QString &path, const QString &folder)
+{
+    return path == folder || path.startsWith(folder + QLatin1Char('/'));
+}
+
+} // namespace
+
 Library::Library(QObject *parent) : QObject(parent), m_albums(new AlbumModel(this))
 {
     Database::open(QStringLiteral("main"));
+
+    const QString defaultMusic =
+        QDir::cleanPath(QStandardPaths::writableLocation(QStandardPaths::MusicLocation));
+    m_albumsFolder = QSettings().value(settingsKeyAlbumsFolder(), defaultMusic).toString();
+
     loadFolders();
     m_albums->reload();
 
@@ -196,25 +217,78 @@ QAbstractItemModel *Library::albums() const
     return m_albums;
 }
 
+QString Library::playlistsFolder() const
+{
+    return m_albumsFolder.isEmpty() ? QString() : m_albumsFolder + QStringLiteral("/Playlists");
+}
+
 void Library::loadFolders()
 {
+    QSqlDatabase db = Database::open(QStringLiteral("main"));
+    // A custom folder that is the default albums folder would just be listed twice.
+    QSqlQuery del(db);
+    del.prepare(QStringLiteral("DELETE FROM folders WHERE path = ?"));
+    del.addBindValue(m_albumsFolder);
+    del.exec();
+
     m_folders.clear();
-    QSqlQuery q(Database::open(QStringLiteral("main")));
+    QSqlQuery q(db);
     q.exec(QStringLiteral("SELECT path FROM folders ORDER BY path"));
     while (q.next())
         m_folders.append(q.value(0).toString());
     emit foldersChanged();
 }
 
+QStringList Library::scanRoots() const
+{
+    // Default albums folder + custom folders, without folders nested in another root.
+    QStringList candidates = m_folders;
+    if (!m_albumsFolder.isEmpty() && QFileInfo(m_albumsFolder).isDir())
+        candidates.prepend(m_albumsFolder);
+
+    QStringList roots;
+    for (const QString &c : candidates) {
+        bool nested = false;
+        for (const QString &other : candidates)
+            if (other != c && isInside(c, other))
+                nested = true;
+        if (!nested && !roots.contains(c))
+            roots.append(c);
+    }
+    return roots;
+}
+
 void Library::addFolder(const QUrl &folder)
 {
     const QString path = QDir::cleanPath(folder.toLocalFile());
-    if (path.isEmpty() || !QFileInfo(path).isDir() || m_folders.contains(path))
+    if (path.isEmpty() || !QFileInfo(path).isDir() || m_folders.contains(path)
+        || path == m_albumsFolder)
         return;
     QSqlQuery q(Database::open(QStringLiteral("main")));
     q.prepare(QStringLiteral("INSERT OR IGNORE INTO folders (path) VALUES (?)"));
     q.addBindValue(path);
     q.exec();
+    loadFolders();
+    rescan();
+}
+
+void Library::removeFolder(const QString &path)
+{
+    QSqlQuery q(Database::open(QStringLiteral("main")));
+    q.prepare(QStringLiteral("DELETE FROM folders WHERE path = ?"));
+    q.addBindValue(path);
+    q.exec();
+    loadFolders();
+    rescan(); // drops the folder's tracks
+}
+
+void Library::setAlbumsFolder(const QUrl &folder)
+{
+    const QString path = QDir::cleanPath(folder.toLocalFile());
+    if (path.isEmpty() || !QFileInfo(path).isDir() || path == m_albumsFolder)
+        return;
+    m_albumsFolder = path;
+    QSettings().setValue(settingsKeyAlbumsFolder(), path);
     loadFolders();
     rescan();
 }
@@ -225,21 +299,66 @@ void Library::rescan()
         m_rescanQueued = true;
         return;
     }
-    m_watcher.setFuture(QtConcurrent::run(scanFolders, m_folders));
+    m_watcher.setFuture(QtConcurrent::run(scanFolders, scanRoots()));
     emit scanningChanged();
+}
+
+QVariantMap Library::albumDetails(const QString &albumKey) const
+{
+    QSqlQuery q(Database::open(QStringLiteral("main")));
+    q.prepare(QStringLiteral("SELECT path, title, artist, album, album_artist, duration_ms,"
+                             "       track_no, cover_path"
+                             " FROM tracks WHERE album_key = ?"
+                             " ORDER BY disc_no, track_no, path"));
+    q.addBindValue(albumKey);
+    q.exec();
+
+    QVariantList tracks;
+    QString album, albumArtist, cover;
+    qint64 totalMs = 0;
+    while (q.next()) {
+        const qint64 ms = q.value(5).toLongLong();
+        totalMs += ms;
+        if (tracks.isEmpty()) {
+            album = q.value(3).toString();
+            albumArtist = q.value(4).toString();
+        }
+        if (cover.isEmpty())
+            cover = q.value(7).toString();
+        tracks.append(QVariantMap{{QStringLiteral("path"), q.value(0)},
+                                  {QStringLiteral("title"), q.value(1)},
+                                  {QStringLiteral("artist"), q.value(2)},
+                                  {QStringLiteral("album"), q.value(3)},
+                                  {QStringLiteral("durationMs"), ms},
+                                  {QStringLiteral("trackNo"), q.value(6)}});
+    }
+    if (tracks.isEmpty())
+        return {};
+
+    const bool single = album.isEmpty();
+    return {
+        {QStringLiteral("key"), albumKey},
+        {QStringLiteral("isSingle"), single},
+        {QStringLiteral("title"), single ? tracks.first().toMap().value(QStringLiteral("title")) : album},
+        {QStringLiteral("artist"), albumArtist},
+        {QStringLiteral("cover"), cover.isEmpty() ? QUrl() : QUrl::fromLocalFile(cover)},
+        {QStringLiteral("totalMs"), totalMs},
+        {QStringLiteral("tracks"), tracks},
+    };
 }
 
 QVariantList Library::tracksForAlbum(const QString &albumKey) const
 {
     QVariantList out;
     QSqlQuery q(Database::open(QStringLiteral("main")));
-    q.prepare(QStringLiteral("SELECT path, title, artist FROM tracks WHERE album_key = ?"
+    q.prepare(QStringLiteral("SELECT path, title, artist, album FROM tracks WHERE album_key = ?"
                              " ORDER BY disc_no, track_no, path"));
     q.addBindValue(albumKey);
     q.exec();
     while (q.next())
         out.append(QVariantMap{{QStringLiteral("path"), q.value(0)},
                                {QStringLiteral("title"), q.value(1)},
-                               {QStringLiteral("artist"), q.value(2)}});
+                               {QStringLiteral("artist"), q.value(2)},
+                               {QStringLiteral("album"), q.value(3)}});
     return out;
 }

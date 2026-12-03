@@ -11,7 +11,10 @@ QtObject {
     readonly property color track: "#d9d9d9"        // progress bar background
     readonly property color divider: "#cac4d0"      // M3 outline-variant
     readonly property color textPrimary: "#ffffff"
-    readonly property color textSecondary: "#b8b8b8"
+    readonly property color textSecondary: "#aeaeae"
+    readonly property color field: "#d9d9d9"        // dropdown background
+    readonly property color folder: "#ffd44b"       // folder icons (options > files)
+    readonly property color folderAdd: "#686454"    // "Add a folder" icon
 
     // Radii
     readonly property real windowRadius: 41
@@ -22,6 +25,10 @@ QtObject {
     readonly property string fontFamily: "Neutral Sans"
     readonly property int fontLogo: 36
     readonly property int fontHeading: 66
+    readonly property int fontEmptyTitle: 48
+    readonly property int fontListTitle: 40
+    readonly property int fontSection: 36           // options labels / section headings
+    readonly property int fontField: 20
     readonly property int fontNowPlaying: 24
     readonly property int fontBody: 16
 
@@ -31,4 +38,7 @@ QtObject {
     readonly property int coverSize: 177
     readonly property int coverGapX: 55
     readonly property int coverGapY: 38
+    readonly property int captionHeight: 64        // title / album / artist under grid covers
+    readonly property int listCoverSize: 142
+    readonly property int listRowPitch: 167
 }

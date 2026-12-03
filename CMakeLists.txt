@@ -38,6 +38,13 @@ qt_add_qml_module(musica
         ui/IconButton.qml
         ui/AlbumGrid.qml
         ui/PlayerBar.qml
+        ui/CoverArt.qml
+        ui/AlbumList.qml
+        ui/FolderIcon.qml
+        ui/Dropdown.qml
+        ui/OptionsPage.qml
+        ui/OptionsFiles.qml
+        ui/AlbumPage.qml
     RESOURCES
         ui/assets/icons/close.svg
         ui/assets/icons/keyboard_arrow_up.svg
@@ -49,6 +56,9 @@ qt_add_qml_module(musica
         ui/assets/icons/menu.svg
         ui/assets/icons/settings.svg
         ui/assets/icons/view_grid.svg
+        ui/assets/icons/list.svg
+        ui/assets/icons/chevron_backward.svg
+        ui/assets/icons/dropdown_arrow.svg
 )
 
 target_include_directories(musica PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})

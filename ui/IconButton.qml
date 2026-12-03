@@ -6,7 +6,7 @@ Item {
 
     property url source
     property int size: 32
-    property string toolTip: ""
+    property bool mirror: false
     signal clicked()
 
     implicitWidth: size
@@ -18,6 +18,7 @@ Item {
         source: root.source
         sourceSize: Qt.size(root.size, root.size)
         fillMode: Image.PreserveAspectFit
+        mirror: root.mirror
     }
 
     Rectangle { // hover highlight

@@ -34,6 +34,16 @@ QString Player::artist() const
     return hasTrack() ? m_queue.at(m_index).toMap().value(QStringLiteral("artist")).toString() : QString();
 }
 
+QString Player::album() const
+{
+    return hasTrack() ? m_queue.at(m_index).toMap().value(QStringLiteral("album")).toString() : QString();
+}
+
+QString Player::currentPath() const
+{
+    return hasTrack() ? m_queue.at(m_index).toMap().value(QStringLiteral("path")).toString() : QString();
+}
+
 qint64 Player::position() const
 {
     return m_engine->positionMs();

@@ -6,6 +6,7 @@ Rectangle {
 
     required property Window window
     property alias currentTab: tabs.currentIndex
+    property bool showTabs: true
 
     implicitHeight: Theme.titleBarHeight
     color: Theme.surface
@@ -32,7 +33,7 @@ Rectangle {
         width: 163
         anchors.verticalCenter: parent.verticalCenter
         horizontalAlignment: Text.AlignHCenter
-        text: "MÜSICA"
+        text: "MUSICA"
         color: Theme.textPrimary
         font.family: Theme.fontFamily
         font.pixelSize: Theme.fontLogo
@@ -41,6 +42,7 @@ Rectangle {
     TabSwitch {
         id: tabs
         anchors.centerIn: parent
+        visible: root.showTabs
     }
 
     Row {

@@ -9,6 +9,9 @@ struct AlbumEntry
     QString title;
     QString artist;
     QString coverPath;
+    QString firstTrackTitle;
+    int trackCount = 0;
+    bool isSingle = false;
 };
 
 class AlbumModel : public QAbstractListModel
@@ -16,7 +19,7 @@ class AlbumModel : public QAbstractListModel
     Q_OBJECT
     Q_PROPERTY(int count READ rowCount NOTIFY countChanged)
 public:
-    enum Role { KeyRole = Qt::UserRole + 1, TitleRole, ArtistRole, CoverRole };
+    enum Role { KeyRole = Qt::UserRole + 1, TitleRole, ArtistRole, CoverRole, FirstTrackTitleRole, TrackCountRole, IsSingleRole };
 
     using QAbstractListModel::QAbstractListModel;
 

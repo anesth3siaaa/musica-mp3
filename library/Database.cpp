@@ -42,6 +42,15 @@ QSqlDatabase open(const QString &connectionName)
                           " duration_ms INTEGER,"
                           " cover_path TEXT)"));
     q.exec(QStringLiteral("CREATE INDEX IF NOT EXISTS tracks_album_key ON tracks(album_key)"));
+
+    // Schema/data migrations, tracked with PRAGMA user_version.
+    q.exec(QStringLiteral("PRAGMA user_version"));
+    const int version = q.next() ? q.value(0).toInt() : 0;
+    if (version < 2) {
+        // v2: untagged songs are keyed as singles; force every file to be re-read.
+        q.exec(QStringLiteral("UPDATE tracks SET mtime = -1"));
+        q.exec(QStringLiteral("PRAGMA user_version = 2"));
+    }
     return db;
 }
 

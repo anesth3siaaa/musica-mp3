@@ -1,8 +1,8 @@
+import QtCore
 import QtQuick
-import QtQuick.Dialogs
 import Musica.Core
 
-// Main window — Figma "Desktop - 1" (your library, grid view).
+// Main window. Pages: "library" (Figma Desktop - 1/3/24) and "options" (Desktop - 12…19).
 Window {
     id: window
 
@@ -16,6 +16,26 @@ Window {
     flags: Qt.Window | Qt.FramelessWindowHint
 
     readonly property bool maximized: visibility === Window.Maximized
+    property string page: "library"     // "library" | "album" | "options"
+
+    function openAlbum(key) {
+        albumPage.albumKey = key
+        window.page = "album"
+    }
+
+    function openOptions(tab) {
+        optionsPage.currentTab = tab
+        window.page = "options"
+    }
+
+    Settings {
+        id: appSettings
+        category: "ui"
+        property int startupTab: 0     // 0 = albums, 1 = playlists
+        property int libraryView: 0    // 0 = grid, 1 = list
+    }
+
+    Component.onCompleted: titleBar.currentTab = appSettings.startupTab
 
     Rectangle {
         id: body
@@ -26,6 +46,7 @@ Window {
         TitleBar {
             id: titleBar
             window: window
+            showTabs: window.page !== "options"
             anchors.top: parent.top
             anchors.left: parent.left
             anchors.right: parent.right
@@ -40,115 +61,154 @@ Window {
             color: Theme.divider
         }
 
-        Text {
-            id: heading
+        // ---- Library page ----
+        Item {
+            id: libraryPage
+            visible: window.page === "library"
             anchors.top: divider.bottom
-            anchors.horizontalCenter: parent.horizontalCenter
-            height: 102
-            verticalAlignment: Text.AlignVCenter
-            text: titleBar.currentTab === 0 ? "your library" : "your playlists"
-            color: Theme.textPrimary
-            font.family: Theme.fontFamily
-            font.pixelSize: Theme.fontHeading
-        }
-
-        // View toggle (grid/list). Only grid exists in step 01.
-        IconButton {
-            size: 39
-            anchors.top: divider.bottom
-            anchors.topMargin: 30
-            anchors.right: parent.right
-            anchors.rightMargin: 48
-            source: "assets/icons/view_grid.svg"
-        }
-
-        Text {
-            anchors.right: parent.right
-            anchors.rightMargin: 48
-            anchors.verticalCenter: heading.verticalCenter
-            anchors.verticalCenterOffset: 34
-            visible: Library.scanning
-            text: "scanning…"
-            color: Theme.textSecondary
-            font.family: Theme.fontFamily
-            font.pixelSize: 13
-        }
-
-        AlbumGrid {
-            id: albumGrid
-            visible: titleBar.currentTab === 0 && Library.albums.count > 0
-            anchors.top: heading.bottom
-            anchors.topMargin: 41
-            anchors.bottom: playerBar.top
             anchors.left: parent.left
             anchors.right: parent.right
-            anchors.leftMargin: 120
-            anchors.rightMargin: 120
-            onAlbumActivated: (key) => Player.playTracks(Library.tracksForAlbum(key), 0)
-        }
+            anchors.bottom: playerBar.top
 
-        // Empty states
-        Column {
-            anchors.centerIn: albumGrid
-            spacing: 24
-            visible: !albumGrid.visible
+            readonly property bool albumsTab: titleBar.currentTab === 0
+            readonly property bool hasAlbums: Library.albums.count > 0
+            readonly property bool listView: appSettings.libraryView === 1
 
             Text {
+                id: heading
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: titleBar.currentTab === 1
-                      ? "playlists are coming soon"
-                      : (Library.scanning ? "scanning your music…" : "no music yet")
+                height: 102
+                verticalAlignment: Text.AlignVCenter
+                text: libraryPage.albumsTab ? "your library" : "your playlists"
+                color: Theme.textPrimary
+                font.family: Theme.fontFamily
+                font.pixelSize: Theme.fontHeading
+            }
+
+            // Grid/list toggle; the icon shows the current view.
+            IconButton {
+                size: 39
+                y: 30
+                anchors.right: parent.right
+                anchors.rightMargin: 48
+                visible: libraryPage.albumsTab
+                source: libraryPage.listView ? "assets/icons/list.svg" : "assets/icons/view_grid.svg"
+                mirror: libraryPage.listView // Figma flips the list icon horizontally
+                onClicked: appSettings.libraryView = libraryPage.listView ? 0 : 1
+            }
+
+            Text {
+                anchors.right: parent.right
+                anchors.rightMargin: 48
+                y: 80
+                visible: Library.scanning && libraryPage.hasAlbums
+                text: "scanning…"
                 color: Theme.textSecondary
                 font.family: Theme.fontFamily
-                font.pixelSize: Theme.fontNowPlaying
+                font.pixelSize: 13
             }
 
-            Rectangle {
+            AlbumGrid {
+                visible: libraryPage.albumsTab && libraryPage.hasAlbums && !libraryPage.listView
+                anchors.top: heading.bottom
+                anchors.topMargin: 41
+                anchors.bottom: parent.bottom
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.leftMargin: 120
+                anchors.rightMargin: 120
+                onAlbumActivated: (key) => window.openAlbum(key)
+            }
+
+            AlbumList {
+                visible: libraryPage.albumsTab && libraryPage.hasAlbums && libraryPage.listView
+                anchors.top: heading.bottom
+                anchors.topMargin: 62
+                anchors.bottom: parent.bottom
+                anchors.left: parent.left
+                anchors.right: parent.right
+                onAlbumActivated: (key) => window.openAlbum(key)
+            }
+
+            // Empty state (Figma: Desktop - 24).
+            Column {
                 anchors.horizontalCenter: parent.horizontalCenter
-                visible: titleBar.currentTab === 0 && !Library.scanning
-                width: 256
-                height: 60
-                radius: Theme.tabRadius
-                color: addMouse.containsMouse ? Qt.lighter(Theme.accent, 1.1) : Theme.accent
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 30
+                visible: !libraryPage.albumsTab || !libraryPage.hasAlbums
+                spacing: 6
 
                 Text {
-                    anchors.centerIn: parent
-                    text: "add music folder"
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: !libraryPage.albumsTab ? "no playlists yet"
+                          : Library.scanning ? "scanning your music…"
+                          : "you’re out of music!"
                     color: Theme.textPrimary
                     font.family: Theme.fontFamily
-                    font.pixelSize: Theme.fontBody
+                    font.pixelSize: Theme.fontEmptyTitle
                 }
-                MouseArea {
-                    id: addMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: folderDialog.open()
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    visible: !Library.scanning || !libraryPage.albumsTab
+                    text: !libraryPage.albumsTab ? "playlists are coming soon."
+                          : "add albums or playlists in the <u>settings</u>."
+                    textFormat: Text.StyledText
+                    color: Theme.textSecondary
+                    font.family: Theme.fontFamily
+                    font.pixelSize: Theme.fontNowPlaying
+
+                    MouseArea {
+                        anchors.fill: parent
+                        enabled: libraryPage.albumsTab
+                        cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                        onClicked: window.openOptions(1) // files tab
+                    }
                 }
             }
+        }
+
+        // ---- Album page ----
+        AlbumPage {
+            id: albumPage
+            visible: window.page === "album"
+            anchors.top: divider.bottom
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: playerBar.top
+            onBack: window.page = "library"
+        }
+
+        // ---- Options page ----
+        OptionsPage {
+            id: optionsPage
+            visible: window.page === "options"
+            settings: appSettings
+            anchors.top: divider.bottom
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            onBack: window.page = "library"
         }
 
         PlayerBar {
             id: playerBar
+            visible: window.page !== "options"
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             radius: window.maximized ? 0 : Theme.barRadius
-            // Settings screen comes later; for now it adds a music folder.
-            onSettingsClicked: folderDialog.open()
+            onSettingsClicked: window.openOptions(0)
         }
     }
 
-    FolderDialog {
-        id: folderDialog
-        title: "Add music folder"
-        onAccepted: Library.addFolder(selectedFolder)
-    }
-
-    // Space toggles playback.
     Shortcut {
         sequence: "Space"
         onActivated: Player.toggle()
+    }
+    Shortcut {
+        sequence: "Escape"
+        enabled: window.page !== "library"
+        onActivated: window.page = "library"
     }
 
     // Edge/corner resize handles for the frameless window.
