@@ -25,6 +25,7 @@ Item {
         cellWidth: root.cellW
         cellHeight: root.cellH
         clip: true
+        topMargin: 8 // hovered tiles grow a little; don't cut them off
         boundsBehavior: Flickable.StopAtBounds
         model: Library.albums
 
