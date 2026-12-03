@@ -1,6 +1,9 @@
 #include "audio/Player.h"
 #include "library/Library.h"
 
+#include <QDirIterator>
+#include <QFont>
+#include <QFontDatabase>
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
 #include <QQmlEngine>
@@ -17,6 +20,14 @@ int main(int argc, char *argv[])
     QGuiApplication::setApplicationVersion(QStringLiteral("0.1.0"));
 
     av_log_set_level(AV_LOG_ERROR);
+
+    // Bundled UI font (ui/assets/fonts, SIL OFL 1.1), so the app looks the same
+    // whether or not Neutral Sans is installed. Also the default for Qt Quick
+    // Controls (menus, tooltips, dropdowns).
+    QDirIterator fonts(QStringLiteral(":/qt/qml/Musica/ui/assets/fonts"), {QStringLiteral("*.ttf")});
+    while (fonts.hasNext())
+        QFontDatabase::addApplicationFont(fonts.next());
+    QGuiApplication::setFont(QFont(QStringLiteral("Neutral Sans")));
 
     Library library;
     Player player;

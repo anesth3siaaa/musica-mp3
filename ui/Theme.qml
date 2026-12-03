@@ -22,7 +22,7 @@ QtObject {
     readonly property real tabRadius: 17
 
     // Typography
-    readonly property string fontFamily: "Neutral Sans"
+    readonly property string fontFamily: "Neutral Sans" // bundled, see ui/assets/fonts
     readonly property int fontLogo: 36
     readonly property int fontHeading: 66
     readonly property int fontEmptyTitle: 48

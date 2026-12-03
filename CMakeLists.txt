@@ -67,6 +67,10 @@ qt_add_qml_module(musica
         ui/assets/icons/playlist_play.svg
         ui/assets/icons/playlist_add.svg
         ui/assets/icons/info.svg
+        ui/assets/fonts/NeutralSans_Regular.ttf
+        ui/assets/fonts/NeutralSans_Meidum.ttf
+        ui/assets/fonts/NeutralSans_Bold.ttf
+        ui/assets/fonts/NeutralSans_Black.ttf
 )
 
 target_include_directories(musica PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
