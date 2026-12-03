@@ -2,12 +2,42 @@
 
 #include "audio/AudioEngine.h"
 
+#include <QAudioDevice>
 #include <QDebug>
+#include <QMediaDevices>
+#include <QSettings>
+#include <QtMultimedia/qaudio.h> // QAudio (Qt 6.5+; an alias of QtAudio from 6.7)
+
+namespace {
+QString key(const char *name) { return QStringLiteral("audio/") + QLatin1String(name); }
+}
 
 Player::Player(QObject *parent) : QObject(parent), m_engine(new AudioEngine(this))
 {
     m_positionTimer.setInterval(200);
     connect(&m_positionTimer, &QTimer::timeout, this, &Player::positionChanged);
+
+    QSettings settings;
+    m_volumeMax = qBound(0.1, settings.value(key("volumeMax"), 1.0).toReal(), 1.0);
+    m_volume = qBound(0.0, settings.value(key("volume"), 1.0).toReal(), m_volumeMax);
+    m_crossfade = settings.value(key("crossfade"), false).toBool();
+    m_crossfadeSeconds = qBound(0.0, settings.value(key("crossfadeSeconds"), 2.0).toReal(), 5.0);
+    m_outputDevice = settings.value(key("outputDevice")).toString();
+    applyVolume();
+    applyCrossfade();
+    m_engine->setPreferredDevice(m_outputDevice.toUtf8());
+
+    auto *devices = new QMediaDevices(this);
+    connect(devices, &QMediaDevices::audioOutputsChanged, this, &Player::outputDevicesChanged);
+
+    // The preloaded next song took over (gapless or crossfade).
+    connect(m_engine, &AudioEngine::advanced, this, [this] {
+        ++m_index;
+        emit currentChanged();
+        emit positionChanged();
+        updateNext();
+    });
+    connect(this, &Player::queueChanged, this, &Player::updateNext);
 
     connect(m_engine, &AudioEngine::finished, this, [this] {
         if (m_index + 1 < m_queue.size())
@@ -52,6 +82,94 @@ qint64 Player::position() const
 qint64 Player::duration() const
 {
     return m_engine->durationMs();
+}
+
+void Player::setVolume(qreal v)
+{
+    v = qBound(0.0, v, m_volumeMax);
+    if (qFuzzyCompare(v + 1, m_volume + 1))
+        return;
+    m_volume = v;
+    QSettings().setValue(key("volume"), v);
+    applyVolume();
+    emit volumeChanged();
+}
+
+void Player::setVolumeMax(qreal v)
+{
+    v = qBound(0.1, v, 1.0);
+    if (qFuzzyCompare(v, m_volumeMax))
+        return;
+    m_volumeMax = v;
+    QSettings().setValue(key("volumeMax"), v);
+    if (m_volume > v) {
+        m_volume = v;
+        QSettings().setValue(key("volume"), v);
+        applyVolume();
+    }
+    emit volumeChanged();
+}
+
+void Player::applyVolume()
+{
+    // Sliders feel even on a logarithmic (perceptual) scale.
+    m_engine->setVolume(QAudio::convertVolume(m_volume, QAudio::LogarithmicVolumeScale,
+                                              QAudio::LinearVolumeScale));
+}
+
+void Player::setCrossfade(bool on)
+{
+    if (on == m_crossfade)
+        return;
+    m_crossfade = on;
+    QSettings().setValue(key("crossfade"), on);
+    applyCrossfade();
+    emit crossfadeChanged();
+}
+
+void Player::setCrossfadeSeconds(qreal sec)
+{
+    sec = qBound(0.0, sec, 5.0);
+    if (qFuzzyCompare(sec + 1, m_crossfadeSeconds + 1))
+        return;
+    m_crossfadeSeconds = sec;
+    QSettings().setValue(key("crossfadeSeconds"), sec);
+    applyCrossfade();
+    emit crossfadeChanged();
+}
+
+void Player::applyCrossfade()
+{
+    // Off still means gapless: the next song is preloaded either way.
+    m_engine->setCrossfadeMs(m_crossfade ? int(m_crossfadeSeconds * 1000) : 0);
+}
+
+QVariantList Player::outputDevices() const
+{
+    QVariantList list{QVariantMap{{QStringLiteral("id"), QString()},
+                                  {QStringLiteral("name"), QStringLiteral("system default")}}};
+    const QList<QAudioDevice> outputs = QMediaDevices::audioOutputs();
+    for (const QAudioDevice &d : outputs)
+        list.append(QVariantMap{{QStringLiteral("id"), QString::fromUtf8(d.id())},
+                                {QStringLiteral("name"), d.description()}});
+    return list;
+}
+
+void Player::setOutputDevice(const QString &id)
+{
+    if (id == m_outputDevice)
+        return;
+    m_outputDevice = id;
+    QSettings().setValue(key("outputDevice"), id);
+    m_engine->setPreferredDevice(id.toUtf8());
+    emit outputDevicesChanged();
+}
+
+void Player::updateNext()
+{
+    const bool hasNext = hasTrack() && m_index + 1 < m_queue.size();
+    m_engine->setNext(hasNext ? m_queue.at(m_index + 1).toMap().value(QStringLiteral("path")).toString()
+                              : QString());
 }
 
 void Player::playTracks(const QVariantList &tracks, int startIndex)
@@ -193,6 +311,7 @@ void Player::playIndex(int index, bool autoplay)
             emit currentChanged();
             emit playingChanged();
             emit positionChanged();
+            updateNext();
             return;
         }
         ++index;

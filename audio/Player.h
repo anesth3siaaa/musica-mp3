@@ -22,6 +22,17 @@ class Player : public QObject
     Q_PROPERTY(QVariantList queue READ queue NOTIFY queueChanged)
     Q_PROPERTY(int currentIndex READ currentIndex NOTIFY currentChanged)
 
+    // Audio settings (options › audio), saved between runs.
+    // volume: slider position 0..volumeMax (perceptual; mapped to a linear gain).
+    Q_PROPERTY(qreal volume READ volume WRITE setVolume NOTIFY volumeChanged)
+    // How far the volume slider goes, 0.1..1 (1 = the file's full level).
+    Q_PROPERTY(qreal volumeMax READ volumeMax WRITE setVolumeMax NOTIFY volumeChanged)
+    Q_PROPERTY(bool crossfade READ crossfade WRITE setCrossfade NOTIFY crossfadeChanged)
+    Q_PROPERTY(qreal crossfadeSeconds READ crossfadeSeconds WRITE setCrossfadeSeconds NOTIFY crossfadeChanged)
+    // [{ id, name }]; the first entry (id "") follows the system default.
+    Q_PROPERTY(QVariantList outputDevices READ outputDevices NOTIFY outputDevicesChanged)
+    Q_PROPERTY(QString outputDevice READ outputDevice WRITE setOutputDevice NOTIFY outputDevicesChanged)
+
 public:
     explicit Player(QObject *parent = nullptr);
 
@@ -35,6 +46,18 @@ public:
     qint64 duration() const;
     QVariantList queue() const { return m_queue; }
     int currentIndex() const { return m_index; }
+
+    qreal volume() const { return m_volume; }
+    void setVolume(qreal v);
+    qreal volumeMax() const { return m_volumeMax; }
+    void setVolumeMax(qreal v);
+    bool crossfade() const { return m_crossfade; }
+    void setCrossfade(bool on);
+    qreal crossfadeSeconds() const { return m_crossfadeSeconds; }
+    void setCrossfadeSeconds(qreal s);
+    QVariantList outputDevices() const;
+    QString outputDevice() const { return m_outputDevice; }
+    void setOutputDevice(const QString &id);
 
     // tracks: list of { path, title, artist, album } maps (see Library::tracksForAlbum)
     Q_INVOKABLE void playTracks(const QVariantList &tracks, int startIndex = 0);
@@ -53,6 +76,9 @@ signals:
     void currentChanged();
     void positionChanged();
     void queueChanged();
+    void volumeChanged();
+    void crossfadeChanged();
+    void outputDevicesChanged();
     // Emitted by playNext/addToQueue, for UI feedback.
     void queued(int count, bool next);
 
@@ -60,9 +86,18 @@ private:
     void playIndex(int index, bool autoplay = true);
     void startQueuePaused(const QVariantList &tracks);
     void stopAll();
+    void updateNext();
+    void applyVolume();
+    void applyCrossfade();
 
     AudioEngine *m_engine;
     QTimer m_positionTimer;
     QVariantList m_queue;
     int m_index = -1;
+
+    qreal m_volume = 1.0;
+    qreal m_volumeMax = 1.0;
+    bool m_crossfade = false;
+    qreal m_crossfadeSeconds = 2.0;
+    QString m_outputDevice;
 };
