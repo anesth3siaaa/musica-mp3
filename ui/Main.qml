@@ -29,6 +29,11 @@ Window {
         window.page = "playlist"
     }
 
+    // Asks for a name, creates the playlist and opens it.
+    function newPlaylist() {
+        newPlaylistPopup.ask("")
+    }
+
     function openOptions(tab) {
         optionsPage.currentTab = tab
         window.page = "options"
@@ -105,6 +110,18 @@ Window {
                 onClicked: appSettings.libraryView = libraryPage.listView ? 0 : 1
             }
 
+            // New playlist, in the toggle's place on the playlists tab.
+            IconButton {
+                size: 39
+                y: 30
+                anchors.right: parent.right
+                anchors.rightMargin: 48
+                visible: !libraryPage.albumsTab
+                source: "assets/icons/add.svg"
+                toolTip: "new playlist"
+                onClicked: window.newPlaylist()
+            }
+
             Text {
                 anchors.right: parent.right
                 anchors.rightMargin: 48
@@ -138,6 +155,7 @@ Window {
                 anchors.leftMargin: 120
                 anchors.rightMargin: 120
                 onPlaylistActivated: (path) => window.openPlaylist(path)
+                onNewPlaylist: window.newPlaylist()
             }
 
             AlbumList {
@@ -160,8 +178,7 @@ Window {
 
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: !libraryPage.albumsTab ? "no playlists yet"
-                          : Library.scanning ? "scanning your music…"
+                    text: libraryPage.albumsTab && Library.scanning ? "scanning your music…"
                           : "you’re out of music!"
                     color: Theme.textPrimary
                     font.family: Theme.fontFamily
@@ -170,9 +187,7 @@ Window {
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
                     visible: !Library.scanning || !libraryPage.albumsTab
-                    // Creating playlists in the app comes with step 04 stage 2.
-                    text: !libraryPage.albumsTab ? "put .m3u8 playlists in your <u>playlists folder</u>."
-                          : "add albums or playlists in the <u>settings</u>."
+                    text: "add albums or playlists in the <u>settings</u>."
                     textFormat: Text.StyledText
                     color: Theme.textSecondary
                     font.family: Theme.fontFamily
@@ -209,6 +224,20 @@ Window {
             anchors.right: parent.right
             anchors.bottom: playerBar.top
             onBack: window.page = "library"
+        }
+
+        NamePopup {
+            id: newPlaylistPopup
+            title: "new playlist"
+            confirmLabel: "create"
+            validate: (name) => name.trim() ? Playlists.checkName(name) : ""
+            onAccepted: (name) => {
+                const error = Playlists.create(name)
+                if (error)
+                    toast.show(error)
+                else
+                    window.openPlaylist(Playlists.pathForName(name))
+            }
         }
 
         // ---- Options page ----

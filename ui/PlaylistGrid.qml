@@ -8,6 +8,7 @@ Item {
     id: root
 
     signal playlistActivated(string path)
+    signal newPlaylist()
 
     readonly property int cellW: Theme.coverSize + Theme.coverGapX
     readonly property int cellH: Theme.coverSize + Theme.captionHeight + Theme.coverGapY
@@ -25,21 +26,41 @@ Item {
         cellHeight: root.cellH
         clip: true
         boundsBehavior: Flickable.StopAtBounds
-        model: Playlists.list
+        // The playlists, then a "+ new playlist" tile.
+        model: Playlists.list.concat([{ isNew: true }])
 
         delegate: Item {
             id: cell
             required property var modelData
+            readonly property bool isNew: modelData.isNew === true
 
             width: grid.cellWidth
             height: grid.cellHeight
 
-            PlaylistCover {
-                id: art
+            Rectangle { // the "+ new playlist" tile
+                visible: cell.isNew
                 width: Theme.coverSize
                 height: Theme.coverSize
-                picture: cell.modelData.cover
-                mosaic: cell.modelData.mosaic
+                radius: Theme.tabRadius
+                color: "transparent"
+                border.width: 2
+                border.color: hover.containsMouse ? Theme.accent : Theme.surfaceHigh
+                scale: art.scale
+                Image {
+                    anchors.centerIn: parent
+                    width: 64; height: 64
+                    source: "assets/icons/add.svg"
+                    sourceSize: Qt.size(64, 64)
+                }
+            }
+
+            PlaylistCover {
+                id: art
+                visible: !cell.isNew
+                width: Theme.coverSize
+                height: Theme.coverSize
+                picture: cell.isNew ? "" : cell.modelData.cover
+                mosaic: cell.isNew ? [] : cell.modelData.mosaic
                 scale: hover.containsMouse ? 1.03 : 1.0
                 Behavior on scale { NumberAnimation { duration: 120 } }
             }
@@ -49,8 +70,8 @@ Item {
                 anchors.topMargin: 8
                 width: Theme.coverSize
                 horizontalAlignment: Text.AlignHCenter
-                text: cell.modelData.name
-                color: Theme.textPrimary
+                text: cell.isNew ? "new playlist" : cell.modelData.name
+                color: cell.isNew ? Theme.textSecondary : Theme.textPrimary
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontBody
                 wrapMode: Text.Wrap
@@ -66,7 +87,10 @@ Item {
                 cursorShape: Qt.PointingHandCursor
                 acceptedButtons: Qt.LeftButton | Qt.RightButton
                 onClicked: (mouse) => {
-                    if (mouse.button === Qt.RightButton) {
+                    if (cell.isNew) {
+                        if (mouse.button === Qt.LeftButton)
+                            root.newPlaylist()
+                    } else if (mouse.button === Qt.RightButton) {
                         const tracks = (Playlists.details(cell.modelData.path).tracks || [])
                                        .filter(t => !t.missing)
                         if (tracks.length > 0)

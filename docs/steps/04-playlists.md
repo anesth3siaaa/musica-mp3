@@ -7,7 +7,12 @@ Status:
   play / play next / add to queue, song rows with buttons and right-click
   menu, missing songs dimmed and skipped. Empty state points to the
   playlists folder.
-- **Stages 2 and 3:** to do (items 1–5 below, minus what stage 1 covered).
+- **Creating:** done early (requested). A "+" button at the top right of the
+  playlists tab (where the grid/list toggle sits on albums) and a
+  "+ new playlist" tile at the end of the grid open a name popup (Figma
+  notification style) that refuses taken names as you type, then open the new
+  playlist. The empty state uses the Figma text (Desktop - 25).
+- **Stages 2 and 3:** to do (items 1–5 below, minus what's done).
 
 ## Decisions
 - **One `.m3u8` file per playlist** in the playlists folder
