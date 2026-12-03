@@ -14,6 +14,11 @@ Third-party assets bundled with Musica.
   from https://github.com/google/material-design-icons. All are recolored to
   `#E7E0E8`.
 
+## Images
+- **GitHub mark** (`ui/assets/images/github.png`), from the Figma design, used
+  to link to the repository in options › credits, per GitHub's logo usage
+  guidelines.
+
 ## Libraries
 - **Qt 6** (LGPL v3), **FFmpeg** (LGPL v2.1+, or GPL depending on the build),
   **SQLite** (public domain).

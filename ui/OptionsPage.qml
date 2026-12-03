@@ -126,9 +126,14 @@ Item {
             visible: root.currentTab === 1
         }
 
+        OptionsCredits {
+            anchors.fill: parent
+            visible: root.currentTab === 7
+        }
+
         Text {
             anchors.centerIn: parent
-            visible: root.currentTab > 1
+            visible: root.currentTab > 1 && root.currentTab < 7
             text: "coming soon"
             color: Theme.textSecondary
             font.family: Theme.fontFamily

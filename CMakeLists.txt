@@ -49,6 +49,7 @@ qt_add_qml_module(musica
         ui/TrackButtons.qml
         ui/QueuePanel.qml
         ui/MetadataPopup.qml
+        ui/OptionsCredits.qml
     RESOURCES
         ui/assets/icons/close.svg
         ui/assets/icons/keyboard_arrow_up.svg
@@ -71,6 +72,7 @@ qt_add_qml_module(musica
         ui/assets/fonts/NeutralSans_Meidum.ttf
         ui/assets/fonts/NeutralSans_Bold.ttf
         ui/assets/fonts/NeutralSans_Black.ttf
+        ui/assets/images/github.png
 )
 
 target_include_directories(musica PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
